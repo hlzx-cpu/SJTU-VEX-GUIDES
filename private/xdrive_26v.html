@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XDRIVE_GUIDE · SJTU VEX Guides</title>
+    <!-- ⭐ highlight.js CDN — 代码高亮 -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <style>
+        /* ══════════════════════════════════════════
+           Reset & Variables
+           ══════════════════════════════════════════ */
+        :root {
+            --bg: #0e0e0e;
+            --surface: #1a1a1a;
+            --surface-hover: #242424;
+            --border: #2a2a2a;
+            --accent: #ffb74d;
+            --accent-hover: #ffa726;
+            --accent-dim: rgba(255, 183, 77, .15);
+            --text: #e8e8e8;
+            --text-dim: #888;
+            --radius: 12px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, .45);
+            --sidebar-w: 260px;
+            --code-bg: #1e1e2e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Inter", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ══════════════════════════════════════════
+           Top Bar
+           ══════════════════════════════════════════ */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            z-index: 50;
+            background: rgba(14, 14, 14, .85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-back {
+            padding: 6px 16px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all .2s;
+            text-decoration: none;
+        }
+
+        .btn-back:hover {
+            color: #fff;
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-logo img {
+            height: 28px;
+        }
+
+        .topbar-logo span {
+            font-size: .88rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: .06em;
+        }
+
+        /* ══════════════════════════════════════════
+           Layout
+           ══════════════════════════════════════════ */
+        .layout {
+            display: flex;
+            padding-top: 56px;
+            min-height: 100vh;
+        }
+
+        /* ── 侧边栏 ── */
+        .doc-sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-w);
+            background: #141418;
+            border-right: 1px solid var(--border);
+            padding: 24px 0;
+            overflow-y: auto;
+            z-index: 40;
+        }
+
+        .doc-sidebar .brand {
+            padding: 0 20px 18px;
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: .06em;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        .doc-sidebar .nav-group {
+            padding: 8px 0;
+        }
+
+        .doc-sidebar .nav-group-title {
+            padding: 4px 20px;
+            font-size: .7rem;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .doc-sidebar .nav-item {
+            display: block;
+            padding: 8px 20px 8px 28px;
+            font-size: .85rem;
+            color: var(--text-dim);
+            text-decoration: none;
+            border-radius: 0;
+            transition: all .15s;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .doc-sidebar .nav-item:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .04);
+        }
+
+        .doc-sidebar .nav-item.active {
+            color: var(--accent);
+            border-left-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        /* ── 主内容区 ── */
+        .doc-main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 48px 48px 80px;
+            max-width: 920px;
+        }
+
+        .doc-main .section {
+            display: none;
+            animation: fadeUp .3s ease;
+        }
+
+        .doc-main .section.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .doc-main h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .doc-main .section-meta {
+            font-size: .8rem;
+            color: var(--text-dim);
+            margin-bottom: 28px;
+        }
+
+        .doc-main h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 32px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            color: #ddd;
+        }
+
+        .doc-main h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+
+        .doc-main p {
+            margin-bottom: 14px;
+            font-size: .92rem;
+            color: #bbb;
+        }
+
+        .doc-main ul,
+        .doc-main ol {
+            margin-bottom: 14px;
+            padding-left: 24px;
+        }
+
+        .doc-main li {
+            margin-bottom: 6px;
+            font-size: .9rem;
+            color: #bbb;
+        }
+
+        .doc-main strong {
+            color: #fff;
+        }
+
+        .doc-main a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .doc-main a:hover {
+            text-decoration: underline;
+        }
+
+        /* ⭐ 关键标注 */
+        .key-point {
+            display: inline-block;
+            background: rgba(230, 57, 70, .12);
+            color: #ff6b6b;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: .82rem;
+            font-weight: 700;
+            margin: 2px 0;
+        }
+
+        .star-badge {
+            background: var(--accent-dim);
+            color: var(--accent);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: .8rem;
+        }
+
+        /* ── 代码块 ── */
+        .code-block {
+            position: relative;
+            margin: 16px 0 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #2d2d3a;
+        }
+
+        .code-block .code-header {
+            background: #1a1a2e;
+            padding: 8px 16px;
+            font-size: .75rem;
+            color: #666;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2d2d3a;
+        }
+
+        .code-block .code-header .file-tag {
+            color: var(--accent);
+        }
+
+        .code-block .copy-btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: #888;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: .72rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .code-block .copy-btn:hover {
+            color: #fff;
+            border-color: #888;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 16px 20px;
+            background: var(--code-bg);
+            overflow-x: auto;
+            font-size: .82rem;
+            line-height: 1.65;
+        }
+
+        .code-block pre code {
+            font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+        }
+
+        /* 行内代码 */
+        .doc-main code:not([class]) {
+            background: #2a2a3a;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: .84rem;
+            color: #e0e0e0;
+            font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+        }
+
+        /* ── 提示框 ── */
+        .callout {
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: .88rem;
+            line-height: 1.6;
+        }
+
+        .callout-star {
+            background: rgba(255, 183, 77, .08);
+            border-left: 4px solid var(--accent);
+            color: #e8d88a;
+        }
+
+        .callout-warn {
+            background: rgba(230, 57, 70, .08);
+            border-left: 4px solid #e63946;
+            color: #f09090;
+        }
+
+        .callout-info {
+            background: rgba(100, 180, 255, .06);
+            border-left: 4px solid #64b5f6;
+            color: #8fc8f0;
+        }
+
+        /* ── 文件树 ── */
+        .file-tree {
+            background: #141418;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin: 16px 0 20px;
+            font-family: "JetBrains Mono", "Consolas", monospace;
+            font-size: .82rem;
+            line-height: 1.8;
+            color: #aaa;
+        }
+
+        .file-tree .folder {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .file-tree .file {
+            color: #e0e0e0;
+        }
+
+        .file-tree .comment {
+            color: #555;
+            font-style: italic;
+        }
+
+        /* ── 技术参数表格 ── */
+        .spec-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0 24px;
+            font-size: .88rem;
+        }
+
+        .spec-table th,
+        .spec-table td {
+            padding: 10px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .spec-table th {
+            background: #1a1a2e;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: .8rem;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .spec-table td {
+            color: #bbb;
+        }
+
+        .spec-table tr:hover td {
+            background: rgba(255, 255, 255, .02);
+        }
+
+        .spec-table .highlight {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ── 移动端适配 ── */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 66px;
+            left: 10px;
+            z-index: 45;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: .9rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .doc-sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s;
+                width: 280px;
+                z-index: 45;
+            }
+
+            .doc-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .doc-main {
+                margin-left: 0;
+                padding: 48px 20px 80px;
+            }
+
+            .topbar {
+                padding: 0 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .doc-main h1 {
+                font-size: 1.4rem;
+            }
+
+            .code-block pre {
+                font-size: .75rem;
+                padding: 12px 14px;
+            }
+
+            .spec-table {
+                font-size: .78rem;
+            }
+
+            .spec-table th,
+            .spec-table td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══════════════════════════════════════
+     Top Bar
+     ══════════════════════════════════════ -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <a class="btn-back" href="../index.html">← 返回主页</a>
+        </div>
+        <div class="topbar-logo">
+            <img src="../logo_red.png" alt="SJTU VEX" />
+            <span>XDRIVE_GUIDE</span>
+        </div>
+    </div>
+
+    <!-- ── 移动端侧边栏按钮 ── -->
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰ 目录</button>
+
+    <div class="layout">
+
+        <!-- ── 侧边栏导航 ── -->
+        <nav class="doc-sidebar" id="docSidebar">
+            <div class="brand">🏎️ XDRIVE_GUIDE</div>
+
+            <div class="nav-group">
+                <div class="nav-group-title">全驱动 X-Drive</div>
+                <a class="nav-item active" data-section="sec-overview" onclick="showSection('sec-overview',this)">0.
+                    项目总览</a>
+                <a class="nav-item" data-section="sec-config" onclick="showSection('sec-config',this)">1. 硬件配置</a>
+                <a class="nav-item" data-section="sec-kinematics" onclick="showSection('sec-kinematics',this)">2.
+                    运动学模型</a>
+                <a class="nav-item" data-section="sec-chassis" onclick="showSection('sec-chassis',this)">3. 底盘控制核心</a>
+                <a class="nav-item" data-section="sec-positioning" onclick="showSection('sec-positioning',this)">4.
+                    定位系统</a>
+                <a class="nav-item" data-section="sec-trajectory" onclick="showSection('sec-trajectory',this)">5. 轨迹规划 &
+                    PID</a>
+                <a class="nav-item" data-section="sec-compare" onclick="showSection('sec-compare',this)">6. 技术简评</a>
+            </div>
+        </nav>
+
+        <!-- ── 主内容区 ── -->
+        <main class="doc-main">
+
+            <!-- ════════════════════════════════════════════════════════════
+                 Section 0: 项目总览
+                 ════════════════════════════════════════════════════════════ -->
+            <div class="section active" id="sec-overview">
+                <h1>🏎️ 全驱动 X-Drive (26_V) 技术手册</h1>
+                <p class="section-meta">X-DRIVE · 8-Motor Omni-Directional Chassis · VEX V5 High Stakes 2025-26</p>
+
+                <div class="callout callout-star">
+                    ⭐ 本文档基于 <strong>26_V</strong> 仓库源码提取，涵盖 X-Drive 底盘运动学、矢量分解算法、
+                    场地坐标系 PID 控制、双定位轮融合以及轨迹规划等核心技术。
+                </div>
+
+                <h2>项目架构</h2>
+                <div class="file-tree">
+                    <span class="folder">26_V/</span><br>
+                    ├── <span class="folder">include/</span><br>
+                    │ ├── <span class="file">robot-config.h</span> <span class="comment">// 设备声明 (GREEN / GREY
+                        双车)</span><br>
+                    │ ├── <span class="file">parameters.h</span> <span class="comment">// 物理参数 & 定位校准常量</span><br>
+                    │ ├── <span class="file">chassis.h</span> <span class="comment">// X-Drive 底盘类 (核心)</span><br>
+                    │ ├── <span class="file">PID.h</span> <span class="comment">// PID / PosPID / DirPID 控制器</span><br>
+                    │ ├── <span class="file">position.h</span> <span class="comment">// 双定位轮融合定位</span><br>
+                    │ ├── <span class="file">geometry.h</span> <span class="comment">// Vector / Point / Pose
+                        几何库</span><br>
+                    │ ├── <span class="file">trajectory.h</span> <span class="comment">// 轨迹规划自动机</span><br>
+                    │ ├── <span class="file">auto-functions.h</span> <span class="comment">// moveToWithHeading 等高级
+                        API</span><br>
+                    │ ├── <span class="file">basic-functions.h</span> <span class="comment">// IMU / 气缸 /
+                        电机工具</span><br>
+                    │ ├── <span class="file">controller.h</span> <span class="comment">// 手柄输入线程</span><br>
+                    │ └── <span class="file">usercontrol.h</span> <span class="comment">// 手动操控逻辑</span><br>
+                    ├── <span class="folder">src/</span><br>
+                    │ ├── <span class="file">main.cpp</span><br>
+                    │ ├── <span class="file">robot-config.cpp</span> <span class="comment">// 电机端口初始化</span><br>
+                    │ ├── <span class="file">chassis.cpp</span> <span class="comment">// 矢量分解 & 轮速换算</span><br>
+                    │ ├── <span class="file">position.cpp</span> <span class="comment">// 定位融合算法</span><br>
+                    │ ├── <span class="file">PID.cpp</span><br>
+                    │ ├── <span class="file">trajectory.cpp</span> <span class="comment">// 路径规划状态机</span><br>
+                    │ ├── <span class="file">auto-functions.cpp</span><br>
+                    │ ├── <span class="file">usercontrol.cpp</span><br>
+                    │ ├── <span class="folder">autoL1~L3.cpp / autoR1~R3.cpp</span> <span class="comment">// 6
+                        条自动路线</span><br>
+                    │ └── <span class="file">auto-skills.cpp</span> <span class="comment">// 技能赛路线</span><br>
+                    └── <span class="file">makefile</span>
+                </div>
+
+                <h2>机器人概述</h2>
+                <ul>
+                    <li><strong>底盘类型：</strong>X-Drive (全向 45° 布局) — 4 角各 2 电机堆叠，共 8 电机驱动</li>
+                    <li><strong>电机协议：</strong>200 RPM (ratio18_1) 底盘 / 600 RPM (ratio6_1) 子系统</li>
+                    <li><strong>传感器：</strong>1× Inertial (IMU)、2× Rotation (正交定位轮)、2× Distance (进出球检测)</li>
+                    <li><strong>气动：</strong>Intake[2] / Rake / Blocker / Hook</li>
+                    <li><strong>双机器人：</strong><code>#ifdef ROBOT_GREEN</code> / <code>ROBOT_GREY</code> 编译期切换</li>
+                    <li><strong>双操控模式：</strong>车头控制 (Robot-centric) / 人头控制 (Field-centric)</li>
+                </ul>
+
+                <h2>自动路线</h2>
+                <p>项目包含 <strong>6 条自动路线 + 1 条技能赛路线</strong>，基于场地坐标系 <code>moveToWithHeading()</code> 实现精确定位移动。</p>
+            </div>
+
+            <!-- ════════════════════════════════════════════════════════════
+                 Section 1: 硬件配置
+                 ════════════════════════════════════════════════════════════ -->
+            <div class="section" id="sec-config">
+                <h1>1. 硬件配置</h1>
+                <p class="section-meta">源自 robot-config.cpp — 双机器人编译期配置</p>
+
+                <h2>X-Drive 电机布局</h2>
+                <p>每个角安装 <strong>2 个电机</strong>（上/下堆叠），共 8 个底盘电机。电机旋转方向由 <code>true/false</code> 控制，
+                    上下电机反向旋转以同向驱动轮子。</p>
+
+                <h2>ROBOT_GREEN 端口表</h2>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>设备</th>
+                            <th>端口</th>
+                            <th>齿轮比</th>
+                            <th>反转</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Motor_BaseLFU (左前上)</td>
+                            <td class="highlight">PORT 3</td>
+                            <td>ratio18_1 (200RPM)</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseLFD (左前下)</td>
+                            <td class="highlight">PORT 2</td>
+                            <td>ratio18_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseLBU (左后上)</td>
+                            <td class="highlight">PORT 20</td>
+                            <td>ratio18_1</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseLBD (左后下)</td>
+                            <td class="highlight">PORT 19</td>
+                            <td>ratio18_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseRFU (右前上)</td>
+                            <td class="highlight">PORT 8</td>
+                            <td>ratio18_1</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseRFD (右前下)</td>
+                            <td class="highlight">PORT 6</td>
+                            <td>ratio18_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseRBU (右后上)</td>
+                            <td class="highlight">PORT 10</td>
+                            <td>ratio18_1</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseRBD (右后下)</td>
+                            <td class="highlight">PORT 9</td>
+                            <td>ratio18_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_Intaker[2]</td>
+                            <td>PORT 18 / 5</td>
+                            <td>ratio18_1</td>
+                            <td>true / false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_Roller</td>
+                            <td>PORT 4</td>
+                            <td>ratio6_1 (600RPM)</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_Shooter</td>
+                            <td>PORT 1</td>
+                            <td>ratio6_1</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>IMU (Inertial)</td>
+                            <td>PORT 16</td>
+                            <td>—</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td>Rotation X (定位轮)</td>
+                            <td>PORT 21</td>
+                            <td>—</td>
+                            <td>reversed</td>
+                        </tr>
+                        <tr>
+                            <td>Rotation Y (定位轮)</td>
+                            <td>PORT 17</td>
+                            <td>—</td>
+                            <td>reversed</td>
+                        </tr>
+                        <tr>
+                            <td>Exit_Sensor (Distance)</td>
+                            <td>PORT 15</td>
+                            <td>—</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td>Entrance_Sensor (Distance)</td>
+                            <td>PORT 13</td>
+                            <td>—</td>
+                            <td>—</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>ROBOT_GREY 端口表</h2>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>设备</th>
+                            <th>端口</th>
+                            <th>齿轮比</th>
+                            <th>反转</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Motor_BaseLFU (左前上)</td>
+                            <td class="highlight">PORT 14</td>
+                            <td>ratio18_1 (200RPM)</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseLFD (左前下)</td>
+                            <td class="highlight">PORT 11</td>
+                            <td>ratio18_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseLBU (左后上)</td>
+                            <td class="highlight">PORT 19</td>
+                            <td>ratio18_1</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseLBD (左后下)</td>
+                            <td class="highlight">PORT 20</td>
+                            <td>ratio18_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseRFU (右前上)</td>
+                            <td class="highlight">PORT 6</td>
+                            <td>ratio18_1</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseRFD (右前下)</td>
+                            <td class="highlight">PORT 8</td>
+                            <td>ratio18_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseRBU (右后上)</td>
+                            <td class="highlight">PORT 10</td>
+                            <td>ratio18_1</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_BaseRBD (右后下)</td>
+                            <td class="highlight">PORT 1</td>
+                            <td>ratio18_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_Intaker[2]</td>
+                            <td>PORT 4 / 17</td>
+                            <td>ratio18_1</td>
+                            <td>true / false</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_Roller</td>
+                            <td>PORT 5</td>
+                            <td>ratio6_1</td>
+                            <td>true</td>
+                        </tr>
+                        <tr>
+                            <td>Motor_Shooter</td>
+                            <td>PORT 16</td>
+                            <td>ratio6_1</td>
+                            <td>false</td>
+                        </tr>
+                        <tr>
+                            <td>IMU (Inertial)</td>
+                            <td>PORT 7</td>
+                            <td>—</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td>Rotation X (定位轮)</td>
+                            <td>PORT 13</td>
+                            <td>—</td>
+                            <td>reversed</td>
+                        </tr>
+                        <tr>
+                            <td>Rotation Y (定位轮)</td>
+                            <td>PORT 12</td>
+                            <td>—</td>
+                            <td>reversed</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>气动端口</h2>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>气缸</th>
+                            <th>GREEN 端口</th>
+                            <th>GREY 端口</th>
+                            <th>功能</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Piston_Intake[0] (右)</td>
+                            <td>A</td>
+                            <td>G</td>
+                            <td>右侧吸取臂</td>
+                        </tr>
+                        <tr>
+                            <td>Piston_Intake[1] (左)</td>
+                            <td>B</td>
+                            <td>F</td>
+                            <td>左侧吸取臂</td>
+                        </tr>
+                        <tr>
+                            <td>Piston_Rake</td>
+                            <td>E</td>
+                            <td>H</td>
+                            <td>耙子机构</td>
+                        </tr>
+                        <tr>
+                            <td>Piston_Blocker</td>
+                            <td>D</td>
+                            <td>E</td>
+                            <td>阻挡器</td>
+                        </tr>
+                        <tr>
+                            <td>Piston_Hook</td>
+                            <td>C</td>
+                            <td>D</td>
+                            <td>挂钩</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>初始化流程</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">robot-config.cpp → botInit()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void botInit(void) {
+    // Pistons init
+    setIntake(false);
+    setRake(false);
+    setBlocker(true);
+
+    // IMU Calibration with drift detection
+    Inertial.startCalibration();
+    Controller.Screen.print("IMU Calibrating...");
+    while (Inertial.isCalibrating()) {
+        this_thread::sleep_for(10);
+    }
+    this_thread::sleep_for(200);
+    double last_rot = Inertial.rotation();
+    this_thread::sleep_for(800);
+    if (abs(Inertial.rotation() - last_rot) > 0.1f) {
+        Controller.rumble("-.-.-");  // IMU 漂移警告
+        Controller.Screen.print("IMU Error! Recal Suggested");
+    } else {
+        Controller.rumble(".");      // 校准成功
+        Controller.Screen.print("IMU Ready!");
+    }
+}</code></pre>
+                </div>
+
+                <div class="callout callout-star">
+                    <strong>⭐ IMU 漂移检测：</strong>校准完成后静置 800ms，检测旋转值漂移是否超过 0.1°。
+                    若超过则通过手柄振动 <code>"-.-.-"</code> 发出重校准警告，避免比赛中使用不稳定的 IMU 数据。
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════════════════════════════════
+                 Section 2: X-Drive 运动学模型
+                 ════════════════════════════════════════════════════════════ -->
+            <div class="section" id="sec-kinematics">
+                <h1>2. X-Drive 运动学模型</h1>
+                <p class="section-meta">45° 全向底盘的矢量分解原理</p>
+
+                <h2>轮子布局</h2>
+                <p>X-Drive 底盘的 4 个轮子以 <strong>45° 角</strong>安装在机器人四角。
+                    每个轮子的正方向（即轮子驱动力方向）与 X 轴正方向的夹角定义在 <code>wheelTheta[]</code> 中：</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">include/chassis.h — 轮子角度定义</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">// 轮子正方向为逆时针，以下角度为轮子正方向与x轴正方向的夹角
+// 分别对应为：右前  左前  左后  右后
+double wheelTheta[4] = {
+    M_PI * 3 / 4,   // 135° — 右前轮
+   -M_PI * 3 / 4,   // -135° (225°) — 左前轮
+   -M_PI / 4,       // -45° (315°) — 左后轮
+    M_PI / 4         // 45° — 右后轮
+};</code></pre>
+                </div>
+
+                <h2>矢量分解公式</h2>
+                <p>给定机器人坐标系下的期望速度向量 <code>robotVel = (vx, vy)</code>，
+                    每个轮子的平移分速度由 <strong>点积投影</strong> 计算：</p>
+
+                <div class="callout callout-info">
+                    <strong>ℹ️ 核心公式：</strong><br>
+                    <code>tranSpeed[i] = robotVel · unitVector(wheelTheta[i])</code><br><br>
+                    即：将机器人期望速度向量投影到每个轮子的驱动方向上，得到该轮的平移分速度。<br>
+                    旋转分速度直接叠加：<code>wheelVel[i] = tranSpeed[i] + (-robotVelR)</code>
+                </div>
+
+                <h2>三轴合成示意</h2>
+                <p>X-Drive 可同时合成三个独立自由度：</p>
+                <ul>
+                    <li><strong>Forward (前进/后退)</strong>：vy 分量 → 四轮同向</li>
+                    <li><strong>Strafe (横移)</strong>：vx 分量 → 对角轮同向、相邻轮反向</li>
+                    <li><strong>Turn (旋转)</strong>：robotVelR 分量 → 左侧轮与右侧轮反向</li>
+                </ul>
+
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>运动</th>
+                            <th>右前 (RF)</th>
+                            <th>左前 (LF)</th>
+                            <th>左后 (LB)</th>
+                            <th>右后 (RB)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="highlight">前进 (+vy)</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td>+</td>
+                            <td>+</td>
+                        </tr>
+                        <tr>
+                            <td class="highlight">右移 (+vx)</td>
+                            <td>-</td>
+                            <td>+</td>
+                            <td>+</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td class="highlight">顺时针旋转 (+R)</td>
+                            <td>+</td>
+                            <td>+</td>
+                            <td>+</td>
+                            <td>+</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="callout callout-warn">
+                    <strong>⚠️ 速度归一化：</strong>由于三轴合成后某些轮子的合速度可能超过 100%，
+                    代码中采用 <code>maxAbsWheelVel</code> 归一化，确保所有轮速在 [-100, 100] 范围内，
+                    同时保持四轮的速度比例不变。
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════════════════════════════════
+                 Section 3: 底盘控制核心
+                 ════════════════════════════════════════════════════════════ -->
+            <div class="section" id="sec-chassis">
+                <h1>3. 底盘控制核心</h1>
+                <p class="section-meta">源自 chassis.h / chassis.cpp — Chassis 单例类</p>
+
+                <h2>架构设计</h2>
+                <p>Chassis 类采用 <strong>Singleton 模式</strong>，将底盘速度分为手动控制与自动控制两部分，二者叠加后输出到电机：</p>
+                <ul>
+                    <li><code>manualVel + autoVel → robotVel</code> (机器人坐标系平移速度)</li>
+                    <li><code>manualVelR + autoVelR → robotVelR</code> (角速度)</li>
+                </ul>
+
+                <h2>calcWheelVel() — 矢量分解核心函数</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/chassis.cpp — 轮速计算</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">/// @brief 将机器人坐标系下的速度转换为每个轮子的速度
+void Chassis::calcWheelVel() {
+    double tranSpeed[4] = {0}, rotaSpeed[4] = {0};
+    double robotSpeed = robotVel.mod();
+    double maxAbsVel = 0;
+    double maxAbsWheelVel = 100;
+    for (int i = 0; i < 4; i++) {
+        // 将 robotVel 投影到每个轮子的驱动方向
+        tranSpeed[i] = robotVel * Vector(1, 0).rotateTrans(rad2deg(wheelTheta[i]));
+        rotaSpeed[i] = -robotVelR;
+        if (abs(tranSpeed[i]) > maxAbsVel) maxAbsVel = abs(tranSpeed[i]);
+    }
+    for (int i = 0; i < 4; i++) {
+        // 将平移分速度按 robotSpeed 比例放大
+        tranSpeed[i] = (maxAbsVel == 0)
+                       ? 0
+                       : tranSpeed[i] / maxAbsVel * robotSpeed;
+        wheelVel[i] = tranSpeed[i] + rotaSpeed[i];
+        if (abs(wheelVel[i]) > maxAbsWheelVel)
+            maxAbsWheelVel = abs(wheelVel[i]);
+    }
+    // 将车轮速度归一到 (-100 ~ 100)
+    for (int i = 0; i < 4; i++) {
+        wheelVel[i] = wheelVel[i] / maxAbsWheelVel * 100;
+    }
+}</code></pre>
+                </div>
+
+                <h2>calcRobotVel() — 世界坐标 → 机器人坐标</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/chassis.cpp — 坐标系变换</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">/// @brief 将世界坐标系下的速度转换为机器人坐标系下的速度
+Vector Chassis::calcRobotVel(Vector Vel) {
+    return Vel.rotateTrans(IMUHeading());
+}</code></pre>
+                </div>
+
+                <div class="callout callout-info">
+                    <strong>ℹ️ 坐标系变换：</strong><code>rotateTrans(IMUHeading())</code>
+                    将世界坐标系的速度向量旋转 IMU 当前航向角，转化为机器人坐标系下的速度，
+                    这是实现场地坐标控制（人头控制）的关键。
+                </div>
+
+                <h2>calcWheelVolt() — 轮速 → 电压</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/chassis.cpp — 电压换算</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void Chassis::calcWheelVolt() {
+    for (int i = 0; i < 4; i++) {
+        wheelVolt[i] = wheelVel[i] * speedGain;  // speedGain = 127
+        if (abs(wheelVolt[i]) < 1000)  // 死区：< 1000mV 视为停止
+            wheelVolt[i] = 0;
+    }
+}</code></pre>
+                </div>
+
+                <h2>双操控模式</h2>
+                <h3>车头控制 (Robot-centric)</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/usercontrol.cpp — baseControl()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void baseControl() {
+    double a1, a3, a4;
+    a3 = (abs(A3) < 10) ? 0 : A3;   // 左摇杆 Y → 前后
+    a1 = (abs(A1) < 3)  ? 0 : A1;   // 右摇杆 X → 旋转
+    a4 = (abs(A4) < 10) ? 0 : A4;   // 左摇杆 X → 横移
+    Vector v = Vector(a4, a3);       // (strafe, forward)
+    if (v.mod() > 100) v = v / v.mod() * 100;
+    Chassis::getInstance()->manualSetRobotVel(v, a1);
+}</code></pre>
+                </div>
+
+                <h3>人头控制 (Field-centric)</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/usercontrol.cpp — baseControlbyHeading()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void baseControlbyHeading() {
+    double a1 = (abs(A1) < 1) ? 0 : A1;
+    double a3 = (abs(A3) < 1) ? 0 : A3;
+    double a4 = (abs(A4) < 1) ? 0 : A4;
+    Vector v = Vector(a4, a3);
+    if (v.mod() > 100) v = v / v.mod() * 100;
+    // 注意：此处使用 manualSetWorldVel，内部会旋转到机器人坐标系
+    Chassis::getInstance()->manualSetWorldVel(v, a1);
+}</code></pre>
+                </div>
+
+                <div class="callout callout-star">
+                    <strong>⭐ 车头模式 vs 人头模式：</strong><br>
+                    • <strong>车头模式</strong>调用 <code>manualSetRobotVel()</code>：摇杆输入直接映射到机器人坐标系，推杆方向与车头一致。<br>
+                    • <strong>人头模式</strong>调用 <code>manualSetWorldVel()</code>：摇杆输入映射到世界坐标系，推杆方向与场地一致，
+                    无论机器人朝向如何。
+                </div>
+
+                <h2>底盘驱动线程</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/chassis.cpp — 持续刷新线程</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void updateChassis() {
+    while (true) {
+        Chassis::getInstance()->chassisRun();  // → setMotorVolt()
+        this_thread::sleep_for(RefreshTime);   // RefreshTime = 10ms
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════════════════════════════════
+                 Section 4: 定位系统
+                 ════════════════════════════════════════════════════════════ -->
+            <div class="section" id="sec-positioning">
+                <h1>4. 定位系统</h1>
+                <p class="section-meta">源自 position.h / position.cpp — 双定位轮 + IMU 融合</p>
+
+                <h2>参数配置</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/parameters.cpp — 物理常量</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">const float WheelRadius = 2.75 * 2.54 / 2;       // 主动轮半径 3.4925 cm
+const float TrackingWheelRadius = 3.81 / 2;       // 定位轮半径 1.905 cm
+const int ControlCycle = 10;                       // 控制刷新周期 10ms
+const float kPositionRefreshTime = 3;              // 定位刷新周期 3ms
+
+// ROBOT_GREEN 定位轮安装角度 (两个 Rotation Sensor 与车身的夹角)
+const double LEncoderAngle = -acos((206.7014 + 205.0357) / (60.96 * 5 * 2));  // ≈ -47°
+const double REncoderAngle = acos((211.5318 + 212.7267) / (60.96 * 5 * 2));   // ≈  46°
+
+// 定位轮交点相对几何中心的偏移
+const double XOffsetFromCenter = -0.7596;  // cm
+const double YOffsetFromCenter = -16.2090; // cm
+
+// IMU 10 圈校准系数
+const double kIMUCoefficient = (3574.79 + 3573.37) / 2;  // ≈ 3574.08</code></pre>
+                </div>
+
+                <h2>双定位轮解算</h2>
+                <p>两个 Rotation Sensor 并非正交安装（约 ±45° 夹角），需通过 <strong>线性方程组求解</strong> 还原正交位移：</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/position.cpp — getData() 核心解算</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void Position::getData() {
+    // 读取定位轮原始弧长 (cm)
+    sensorX_raw = deg2rad(rotation_y.position(degrees)) * TrackingWheelRadius;
+    sensorY_raw = deg2rad(rotation_x.position(degrees)) * TrackingWheelRadius;
+    sensorHeading = IMUHeading();
+
+    // 线性方程组：
+    // L = Dy * cos(LE) + Dx * sin(LE)
+    // R = Dy * cos(RE) + Dx * sin(RE)
+    double c1 = cos(LEncoderAngle), s1 = sin(LEncoderAngle);
+    double c2 = cos(REncoderAngle), s2 = sin(REncoderAngle);
+    double denominator = c1 * s2 - c2 * s1;
+
+    // 反推出正交位移 Dx 和 Dy
+    sensorX = (sensorX_raw * s2 - sensorY_raw * s1) / denominator;
+    sensorY = (sensorY_raw * c1 - sensorX_raw * c2) / denominator;
+}</code></pre>
+                </div>
+
+                <div class="callout callout-star">
+                    <strong>⭐ 非正交定位轮的数学原理：</strong><br>
+                    两个定位轮分别安装在约 -45° 和 +45°，各自读取的弧长是 X/Y 方向位移在其轮轴方向上的投影。
+                    通过解 2×2 线性方程组，可以反推出机器人坐标系下的真实 X/Y 位移。
+                </div>
+
+                <h2>全局位置更新</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/position.cpp — updateGlobalPos()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void Position::updateGlobalPos() {
+    double dx_local = sensorX - lastSensorX;  // 机器人坐标系下 X 增量
+    double dy_local = sensorY - lastSensorY;  // 机器人坐标系下 Y 增量
+    double h = deg2rad(sensorHeading);
+
+    // 低通滤波平滑
+    const double alpha = 0.85;
+    globalX = alpha * globalX + (1 - alpha) * lastGlobalX;
+    globalY = alpha * globalY + (1 - alpha) * lastGlobalY;
+
+    // local → world 坐标变换
+    double dx_world = dx_local * cos(h) + dy_local * sin(h);
+    double dy_world = -dx_local * sin(h) + dy_local * cos(h);
+
+    // 线性校准矩阵修正
+    const double dx_cal = kPosCal_A11 * dx_world + kPosCal_A12 * dy_world;
+    const double dy_cal = kPosCal_A21 * dx_world + kPosCal_A22 * dy_world;
+
+    globalX += dx_cal;
+    globalY += dy_cal;
+}</code></pre>
+                </div>
+
+                <div class="callout callout-info">
+                    <strong>ℹ️ 校准矩阵 A：</strong>用于补偿定位轮安装误差。通过标定已知距离（如推行 300cm），
+                    测量实际读值后拟合出 A11/A12/A21/A22 四个系数。理想情况下 A11=A22=1, A12=A21=0。
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════════════════════════════════
+                 Section 5: 轨迹规划 & PID
+                 ════════════════════════════════════════════════════════════ -->
+            <div class="section" id="sec-trajectory">
+                <h1>5. 轨迹规划 & PID</h1>
+                <p class="section-meta">源自 trajectory.h / auto-functions.cpp — 基于状态机的路径规划</p>
+
+                <h2>PID 控制器体系</h2>
+                <p>26_V 使用三种 PID 控制器，针对不同控制目标：</p>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>PID 类</th>
+                            <th>输入</th>
+                            <th>用途</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="highlight">PID</td>
+                            <td>float (标量误差)</td>
+                            <td>单轴控制 (角度等)</td>
+                        </tr>
+                        <tr>
+                            <td class="highlight">PosPID</td>
+                            <td>Point (二维位置)</td>
+                            <td>位置控制 (距离)</td>
+                        </tr>
+                        <tr>
+                            <td class="highlight">DirPID</td>
+                            <td>float (角度)</td>
+                            <td>航向角控制 (带角度归一化)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>PID 类实现</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">include/PID.h — PID 类定义</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">class PID {
+  protected:
+    float errorCurt, errorPrev, errorDev, errorInt;
+    float P, I, D;
+    bool firstTime, arrived;
+    float kp, ki, kd;
+    float target, errorTol, DTol;
+    float IMax, IRange;   // I &lt; abs(IMAX), I starts when P &lt; IRange
+    float output;
+    float jumpTime;       // 到达容忍区后需保持的最短时间
+    timer myTimer;
+
+  public:
+    void setCoefficient(float _kp, float _ki, float _kd);
+    void setIMax(float), setIRange(float);
+    void setErrorTolerance(float), setDTolerance(float);
+    void setJumpTime(float);
+    virtual void update(float input);
+    bool targetArrived();
+    float getOutput();
+};</code></pre>
+                </div>
+
+                <h2>轨迹规划状态机</h2>
+                <p>Trajectory 类使用状态机管理运动过程，支持 <strong>梯形速度曲线</strong>（加速 → 匀速 → 减速 → PID 精调）：</p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">include/trajectory.h — 状态定义</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">enum STAGE {
+    BEGIN,       // 开始
+    SHORTMOVE,   // 小距离 PID (距离 &lt; 20cm)
+    ACCEL,       // 加速阶段
+    CONSTSPEED,  // 匀速巡航
+    DECEL,       // 减速阶段
+    STOP,        // 结束
+    DONOTHING    // 空置
+};
+
+STAGE stageV, stageR;  // 平移/旋转独立状态</code></pre>
+                </div>
+
+                <h2>moveToWithHeading() — 自动移动 API</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/auto-functions.cpp — 精确移动</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void moveToWithHeading(double _x, double _y, double _tarAng,
+                       double _maxSpeed, int _timeout,
+                       double _dis_tol, double _ang_tol) {
+    Point _tarPos = Point(_x, _y);
+    Trajectory* traj = TrajectoryFactory::getPerciseTraj(
+        _tarPos, _tarAng, _maxSpeed, _dis_tol, _ang_tol);
+    timer mytimer;
+    while (!traj->targetArrived() &amp;&amp; mytimer.time() &lt; _timeout) {
+        traj->update();
+        Chassis::getInstance()->autoSetWorldVel(
+            traj->getVelocity(), traj->getVelocityR());
+        this_thread::sleep_for(50);
+    }
+    Chassis::getInstance()->chassisBrake(vex::brakeType::hold);
+    Chassis::getInstance()->autoSetWorldVel(Vector(0, 0), 0);
+    delete traj;
+}</code></pre>
+                </div>
+
+                <h2>PID 参数 (ROBOT_GREEN)</h2>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>PID 组</th>
+                            <th>kP</th>
+                            <th>kI</th>
+                            <th>kD</th>
+                            <th>IMax</th>
+                            <th>IRange</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="highlight">Position PID (V)</td>
+                            <td>5</td>
+                            <td>3.0</td>
+                            <td>3.5</td>
+                            <td>7</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td class="highlight">Rotation PID (R)</td>
+                            <td>1.5</td>
+                            <td>1</td>
+                            <td>1.5</td>
+                            <td>7</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td class="highlight">QuickTurn PID</td>
+                            <td>1.0506</td>
+                            <td>0.72888</td>
+                            <td>0.02374</td>
+                            <td>7</td>
+                            <td>10</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>PID 参数 (ROBOT_GREY)</h2>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>PID 组</th>
+                            <th>kP</th>
+                            <th>kI</th>
+                            <th>kD</th>
+                            <th>IMax</th>
+                            <th>IRange</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="highlight">Position PID (V)</td>
+                            <td>3</td>
+                            <td>0.8</td>
+                            <td>1.75</td>
+                            <td>20</td>
+                            <td>10</td>
+                        </tr>
+                        <tr>
+                            <td class="highlight">Rotation PID (R)</td>
+                            <td>1.0506</td>
+                            <td>0.72888</td>
+                            <td>0.02274</td>
+                            <td>7</td>
+                            <td>10</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>运动函数 API 速查</h2>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>函数</th>
+                            <th>说明</th>
+                            <th>默认超时</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>moveToWithHeading(x, y, ang, speed)</code></td>
+                            <td>PID 精确移动到目标点 + 朝向</td>
+                            <td>2000ms</td>
+                        </tr>
+                        <tr>
+                            <td><code>quickMoveToWithHeading(...)</code></td>
+                            <td>快速移动 (较大容许误差)</td>
+                            <td>2000ms</td>
+                        </tr>
+                        <tr>
+                            <td><code>quickMoveToWithoutStop(...)</code></td>
+                            <td>快速移动不停车 (Motion Chaining)</td>
+                            <td>2000ms</td>
+                        </tr>
+                        <tr>
+                            <td><code>turnTo(ang, maxSpeed)</code></td>
+                            <td>PID 原地旋转</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td><code>quickTurnTo(ang, maxSpeed)</code></td>
+                            <td>快速旋转 (较大容许误差)</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td><code>aimAt(x, y)</code></td>
+                            <td>瞄准场地某一点</td>
+                            <td>—</td>
+                        </tr>
+                        <tr>
+                            <td><code>trajMove(traj, power)</code></td>
+                            <td>沿预定义路径追踪移动</td>
+                            <td>2500ms</td>
+                        </tr>
+                        <tr>
+                            <td><code>timerMove(vel, msec)</code></td>
+                            <td>定时定速移动</td>
+                            <td>—</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ════════════════════════════════════════════════════════════
+                 Section 6: 技术简评 — X-Drive vs Tank Drive
+                 ════════════════════════════════════════════════════════════ -->
+            <div class="section" id="sec-compare">
+                <h1>6. 技术简评：X-Drive vs 直轮驱动</h1>
+                <p class="section-meta">灵活性与推力损失的工程权衡</p>
+
+                <h2>核心对比</h2>
+                <table class="spec-table">
+                    <thead>
+                        <tr>
+                            <th>参数</th>
+                            <th>🏎️ X-Drive (26_V)</th>
+                            <th>⚙️ Tank Drive (2617)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>底盘类型</td>
+                            <td class="highlight">X-Drive (45° 全向)</td>
+                            <td>Differential (直轮)</td>
+                        </tr>
+                        <tr>
+                            <td>驱动电机数</td>
+                            <td class="highlight">8 Motor (4角 × 2)</td>
+                            <td>8 Motor (4L + 4R)</td>
+                        </tr>
+                        <tr>
+                            <td>全向移动</td>
+                            <td class="highlight">✅ 任意方向平移</td>
+                            <td>❌ 仅前后 + 旋转</td>
+                        </tr>
+                        <tr>
+                            <td>电机齿轮比</td>
+                            <td>ratio18_1 (200 RPM)</td>
+                            <td class="highlight">ratio6_1 (600 RPM)</td>
+                        </tr>
+                        <tr>
+                            <td>45° 推力损失</td>
+                            <td>前进/横移方向有效推力 ≈ cos(45°) ≈ <span class="key-point">70.7%</span></td>
+                            <td class="highlight">100% (力与轮轴垂直)</td>
+                        </tr>
+                        <tr>
+                            <td>对角推力</td>
+                            <td class="highlight">100% (与轮轴平行)</td>
+                            <td>N/A</td>
+                        </tr>
+                        <tr>
+                            <td>战术灵活性</td>
+                            <td class="highlight">极高 — 可带球横移闪避</td>
+                            <td>中等 — 需旋转后前进</td>
+                        </tr>
+                        <tr>
+                            <td>正面推力对抗</td>
+                            <td>较弱 (≈ 70.7%)</td>
+                            <td class="highlight">较强 (100%)</td>
+                        </tr>
+                        <tr>
+                            <td>定位系统</td>
+                            <td class="highlight">双 Rotation + IMU 融合</td>
+                            <td>编码器 + IMU</td>
+                        </tr>
+                        <tr>
+                            <td>坐标系控制</td>
+                            <td class="highlight">世界 / 机器人双坐标系</td>
+                            <td>机器人坐标系</td>
+                        </tr>
+                        <tr>
+                            <td>自动阶段移动</td>
+                            <td class="highlight">moveToWithHeading (绝对坐标)</td>
+                            <td>pidForward + pidRotate (相对位移)</td>
+                        </tr>
+                        <tr>
+                            <td>IMU 校准</td>
+                            <td class="highlight">10 圈校准 + 漂移检测</td>
+                            <td>10 圈校准法 (IMU_10)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h2>灵活性优势</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ 全向移动的战术价值：</strong><br>
+                    X-Drive 最大的优势在于可以 <strong>不改变朝向地向任意方向移动</strong>。在 High Stakes 赛制中意味着：<br>
+                    <ul style="margin-top:8px;">
+                        <li>带球时可以横向闪避对方拦截，无需旋转暴露侧面</li>
+                        <li>进攻/防守切换时可以保持朝向快速变线</li>
+                        <li>自动阶段可以走更高效的斜线路径，而非"前进→旋转→前进"</li>
+                        <li>场地坐标控制 (Field-centric) 让操控手的心智负担大幅降低</li>
+                    </ul>
+                </div>
+
+                <h2>推力损失分析</h2>
+                <div class="callout callout-warn">
+                    <strong>⚠️ cos(45°) 推力衰减：</strong><br>
+                    X-Drive 的轮子以 45° 安装，当机器人沿正前方或正侧方移动时，
+                    每个轮子只能在该方向贡献 <strong>cos(45°) ≈ 70.7%</strong> 的有效力。<br><br>
+                    <strong>实际影响：</strong>
+                    <ul style="margin-top:8px;">
+                        <li>正面推力对抗中，X-Drive 在同电机数下比直轮方案弱约 30%</li>
+                        <li>但沿 <strong>对角方向 (45°)</strong> 移动时，推力为 100%，这是直轮无法实现的</li>
+                        <li>26_V 使用 200RPM 齿轮比（高扭矩）部分补偿推力损失，而 2617 使用 600RPM（高速度）</li>
+                    </ul>
+                </div>
+
+                <h2>工程权衡结论</h2>
+                <div class="callout callout-info">
+                    <strong>ℹ️ 选型建议：</strong><br>
+                    <ul>
+                        <li><strong>选 X-Drive</strong>：如果战术强调灵活走位、精准自动、场地坐标控制，且不需要频繁正面对抗推挤</li>
+                        <li><strong>选 Tank Drive</strong>：如果战术强调正面推力、高速冲刺、结构简洁，且操控手习惯传统 Arcade 操控</li>
+                        <li><strong>26_V 的选择</strong>：采用 X-Drive + 双定位轮 + 完整轨迹规划栈，牺牲约 30% 正面推力
+                            换取全向移动自由度和自动阶段的绝对坐标精准控制</li>
+                    </ul>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ══════════════════════════════════════
+     JavaScript
+     ══════════════════════════════════════ -->
+    <script>
+        /* ── 登录检查：未授权立即跳转回主页 ── */
+        if (sessionStorage.getItem('vex_auth') !== '1') {
+            location.href = '../index.html';
+        }
+
+        /* ── 侧边栏区块切换 ── */
+        function showSection(id, navEl) {
+            document.querySelectorAll('.doc-main .section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.doc-sidebar .nav-item').forEach(a => a.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (navEl) navEl.classList.add('active');
+            document.getElementById('docSidebar').classList.remove('open');
+            window.scrollTo(0, 0);
+        }
+
+        /* ── 移动端侧边栏 ── */
+        function toggleSidebar() {
+            document.getElementById('docSidebar').classList.toggle('open');
+        }
+
+        /* ── 代码复制 ── */
+        function copyCode(btn) {
+            const code = btn.closest('.code-block').querySelector('code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = '已复制 ✓';
+                setTimeout(() => btn.textContent = '复制', 1500);
+            });
+        }
+
+        /* ── 初始化代码高亮 ── */
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('pre code').forEach(el => {
+                hljs.highlightElement(el);
+            });
+        });
+    </script>
+
+</body>
+
+</html>

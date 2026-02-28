@@ -1783,11 +1783,17 @@ double MyTimer::getTimeDouble() const {
                 desc: '校内赛 Turtle 机器人重构项目 · 完整代码解析与培训文档',
                 href: '#turtle'
             },
-            pro: {
+            tank: {
                 icon: '⚙️', cls: 'icon-pro',
-                title: 'PRO_GUIDE',
-                desc: '进阶技术资料，包含 PID 调参、自动路线和策略分析',
-                href: './private/index.html'
+                title: 'TANK_GUIDE',
+                desc: '26-GOOD-2617 直轮驱动方案',
+                href: './private/tank_2617.html'
+            },
+            xdrive: {
+                icon: '🏎️', cls: 'icon-pro',
+                title: 'XDRIVE_GUIDE',
+                desc: '26_V 全驱动 X-Drive 方案',
+                href: './private/xdrive_26v.html'
             }
         };
 
@@ -1803,7 +1809,10 @@ double MyTimer::getTimeDouble() const {
             btn.textContent = loggedIn ? 'Logout' : 'Login';
 
             let html = cardHTML(guides.turtle);
-            if (loggedIn) html += cardHTML(guides.pro);
+            if (loggedIn) {
+                html += cardHTML(guides.tank);
+                html += cardHTML(guides.xdrive);
+            }
             list.innerHTML = html;
         }
 
