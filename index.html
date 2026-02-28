@@ -5,8 +5,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SJTU VEX Guides</title>
+    <!-- ⭐ highlight.js CDN — 代码高亮 -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
     <style>
-        /* ── Reset & Variables ── */
+        /* ══════════════════════════════════════════
+           Reset & Variables
+           ══════════════════════════════════════════ */
         :root {
             --bg: #0e0e0e;
             --surface: #1a1a1a;
@@ -18,6 +25,8 @@
             --text-dim: #888;
             --radius: 12px;
             --shadow: 0 8px 32px rgba(0, 0, 0, .45);
+            --sidebar-w: 260px;
+            --code-bg: #1e1e2e;
         }
 
         * {
@@ -34,7 +43,9 @@
             line-height: 1.6;
         }
 
-        /* ── Top Bar ── */
+        /* ══════════════════════════════════════════
+           Top Bar
+           ══════════════════════════════════════════ */
         .topbar {
             position: fixed;
             top: 0;
@@ -43,12 +54,36 @@
             height: 56px;
             display: flex;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: space-between;
             padding: 0 28px;
             z-index: 50;
             background: rgba(14, 14, 14, .85);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-back {
+            display: none;
+            padding: 6px 16px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .btn-back:hover {
+            color: #fff;
+            border-color: #555;
         }
 
         .btn-auth {
@@ -68,7 +103,13 @@
             background: var(--accent-hover);
         }
 
-        /* ── Hero ── */
+        /* ══════════════════════════════════════════
+           Hero (首页)
+           ══════════════════════════════════════════ */
+        #homeView {
+            transition: opacity .3s;
+        }
+
         .hero {
             padding-top: 100px;
             text-align: center;
@@ -84,7 +125,6 @@
             font-size: 2.4rem;
             font-weight: 800;
             letter-spacing: .12em;
-            color: var(--text);
         }
 
         .hero p {
@@ -132,9 +172,9 @@
             flex-shrink: 0;
         }
 
-        .icon-basic {
-            background: rgba(230, 57, 70, .15);
-            color: var(--accent);
+        .icon-turtle {
+            background: rgba(0, 200, 150, .15);
+            color: #00c896;
         }
 
         .icon-pro {
@@ -164,7 +204,9 @@
             transform: translateX(4px);
         }
 
-        /* ── Modal Overlay ── */
+        /* ══════════════════════════════════════════
+           Modal / Toast / Footer (保留原有)
+           ══════════════════════════════════════════ */
         .modal-overlay {
             display: none;
             position: fixed;
@@ -282,7 +324,6 @@
             background: var(--accent-hover);
         }
 
-        /* ── Toast ── */
         .toast {
             position: fixed;
             top: 72px;
@@ -305,7 +346,6 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        /* ── Footer ── */
         footer {
             text-align: center;
             padding: 24px;
@@ -313,8 +353,344 @@
             color: #444;
         }
 
-        /* ── Responsive ── */
-        @media (max-width: 480px) {
+        /* ══════════════════════════════════════════
+           ⭐ TURTLE_REBUILD 文档视图
+           ══════════════════════════════════════════ */
+        #docView {
+            display: none;
+        }
+
+        #docView.active {
+            display: flex;
+        }
+
+        /* ── 侧边栏 ── */
+        .doc-sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-w);
+            background: #141418;
+            border-right: 1px solid var(--border);
+            padding: 24px 0;
+            overflow-y: auto;
+            z-index: 40;
+        }
+
+        .doc-sidebar .brand {
+            padding: 0 20px 18px;
+            font-size: .82rem;
+            font-weight: 700;
+            color: #00c896;
+            letter-spacing: .06em;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        .doc-sidebar .nav-group {
+            padding: 8px 0;
+        }
+
+        .doc-sidebar .nav-group-title {
+            padding: 4px 20px;
+            font-size: .7rem;
+            font-weight: 700;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+        }
+
+        .doc-sidebar .nav-item {
+            display: block;
+            padding: 8px 20px 8px 28px;
+            font-size: .85rem;
+            color: var(--text-dim);
+            text-decoration: none;
+            border-radius: 0;
+            transition: all .15s;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .doc-sidebar .nav-item:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, .04);
+        }
+
+        .doc-sidebar .nav-item.active {
+            color: #00c896;
+            border-left-color: #00c896;
+            background: rgba(0, 200, 150, .06);
+        }
+
+        /* ── 主内容区 ── */
+        .doc-main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 80px 48px 80px;
+            max-width: 900px;
+        }
+
+        .doc-main .section {
+            display: none;
+            animation: fadeUp .3s ease;
+        }
+
+        .doc-main .section.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .doc-main h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .doc-main .section-meta {
+            font-size: .8rem;
+            color: var(--text-dim);
+            margin-bottom: 28px;
+        }
+
+        .doc-main h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-top: 32px;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            color: #ddd;
+        }
+
+        .doc-main h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-top: 22px;
+            margin-bottom: 8px;
+            color: #ccc;
+        }
+
+        .doc-main p {
+            margin-bottom: 14px;
+            font-size: .92rem;
+            color: #bbb;
+        }
+
+        .doc-main ul,
+        .doc-main ol {
+            margin-bottom: 14px;
+            padding-left: 24px;
+        }
+
+        .doc-main li {
+            margin-bottom: 6px;
+            font-size: .9rem;
+            color: #bbb;
+        }
+
+        .doc-main strong {
+            color: #fff;
+        }
+
+        .doc-main a {
+            color: #00c896;
+            text-decoration: none;
+        }
+
+        .doc-main a:hover {
+            text-decoration: underline;
+        }
+
+        /* ⭐ 关键标注 */
+        .key-point {
+            display: inline-block;
+            background: rgba(230, 57, 70, .12);
+            color: #ff6b6b;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: .82rem;
+            font-weight: 700;
+            margin: 2px 0;
+        }
+
+        .star-badge {
+            background: rgba(255, 200, 0, .12);
+            color: #ffc800;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: .8rem;
+        }
+
+        /* ── 代码块 ── */
+        .code-block {
+            position: relative;
+            margin: 16px 0 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #2d2d3a;
+        }
+
+        .code-block .code-header {
+            background: #1a1a2e;
+            padding: 8px 16px;
+            font-size: .75rem;
+            color: #666;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2d2d3a;
+        }
+
+        .code-block .code-header .file-tag {
+            color: #00c896;
+        }
+
+        .code-block .copy-btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: #888;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: .72rem;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .code-block .copy-btn:hover {
+            color: #fff;
+            border-color: #888;
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 16px 20px;
+            background: var(--code-bg);
+            overflow-x: auto;
+            font-size: .82rem;
+            line-height: 1.65;
+        }
+
+        .code-block pre code {
+            font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+        }
+
+        /* 行内代码 */
+        .doc-main code:not([class]) {
+            background: #2a2a3a;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: .84rem;
+            color: #e0e0e0;
+            font-family: "JetBrains Mono", "Fira Code", "Consolas", monospace;
+        }
+
+        /* ── 提示框 ── */
+        .callout {
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 16px 0;
+            font-size: .88rem;
+            line-height: 1.6;
+        }
+
+        .callout-star {
+            background: rgba(255, 200, 0, .08);
+            border-left: 4px solid #ffc800;
+            color: #e8d88a;
+        }
+
+        .callout-warn {
+            background: rgba(230, 57, 70, .08);
+            border-left: 4px solid var(--accent);
+            color: #f09090;
+        }
+
+        .callout-info {
+            background: rgba(0, 200, 150, .06);
+            border-left: 4px solid #00c896;
+            color: #8fe0c8;
+        }
+
+        /* ── 文件树 ── */
+        .file-tree {
+            background: #141418;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin: 16px 0 20px;
+            font-family: "JetBrains Mono", "Consolas", monospace;
+            font-size: .82rem;
+            line-height: 1.8;
+            color: #aaa;
+        }
+
+        .file-tree .folder {
+            color: #00c896;
+            font-weight: 700;
+        }
+
+        .file-tree .file {
+            color: #e0e0e0;
+        }
+
+        .file-tree .comment {
+            color: #555;
+            font-style: italic;
+        }
+
+        /* ── 移动端适配 ── */
+        .sidebar-toggle {
+            display: none;
+            position: fixed;
+            top: 66px;
+            left: 10px;
+            z-index: 45;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: .9rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .doc-sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s;
+                width: 280px;
+                z-index: 45;
+            }
+
+            .doc-sidebar.open {
+                transform: translateX(0);
+            }
+
+            .doc-main {
+                margin-left: 0;
+                padding: 80px 20px 80px;
+            }
+
             .hero h1 {
                 font-size: 1.7rem;
             }
@@ -328,13 +704,29 @@
                 gap: 14px;
             }
         }
+
+        @media (max-width: 480px) {
+            .doc-main h1 {
+                font-size: 1.4rem;
+            }
+
+            .code-block pre {
+                font-size: .75rem;
+                padding: 12px 14px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
-    <!-- Top Bar -->
+    <!-- ══════════════════════════════════════
+     Top Bar
+     ══════════════════════════════════════ -->
     <div class="topbar">
+        <div class="topbar-left">
+            <button class="btn-back" id="backBtn" onclick="showHome()">← 返回首页</button>
+        </div>
         <button class="btn-auth" id="authBtn" onclick="handleAuth()">Login</button>
     </div>
 
@@ -354,35 +746,1042 @@
             <button class="btn-submit" onclick="doLogin()">Submit</button>
         </div>
     </div>
-
-    <!-- Toast -->
     <div class="toast" id="toast">登录成功 ✓</div>
 
-    <!-- Hero -->
-    <section class="hero">
-        <img src="./logo_red.png" alt="SJTU VEX Logo" />
-        <h1>GUIDES</h1>
-        <p>SJTU VEX 战队技术文档中心</p>
-    </section>
+    <!-- ══════════════════════════════════════
+     首页视图 (Home View)
+     ══════════════════════════════════════ -->
+    <div id="homeView">
+        <section class="hero">
+            <img src="./logo_red.png" alt="SJTU VEX Logo" />
+            <h1>GUIDES</h1>
+            <p>SJTU VEX 战队技术文档中心</p>
+        </section>
+        <section class="guides" id="guideList"></section>
+        <footer>&copy; 2026 SJTU VEX 战队</footer>
+    </div>
 
-    <!-- Guide List -->
-    <section class="guides" id="guideList">
-        <!-- rendered by JS -->
-    </section>
+    <!-- ══════════════════════════════════════
+     ⭐ TURTLE_REBUILD 文档视图 (Doc View)
+     ══════════════════════════════════════ -->
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">☰ 目录</button>
 
-    <footer>&copy; 2026 SJTU VEX 战队</footer>
+    <div id="docView">
+        <!-- ── 侧边栏导航 ── -->
+        <nav class="doc-sidebar" id="docSidebar">
+            <div class="brand">🐢 TURTLE_REBUILD</div>
 
+            <div class="nav-group">
+                <div class="nav-group-title">项目概览</div>
+                <a class="nav-item active" data-section="sec-overview" onclick="showSection('sec-overview',this)">0.
+                    项目架构总览</a>
+            </div>
+            <div class="nav-group">
+                <div class="nav-group-title">基础训练</div>
+                <a class="nav-item" data-section="sec-structure" onclick="showSection('sec-structure',this)">1.
+                    代码结构与文件关系</a>
+                <a class="nav-item" data-section="sec-robotconfig" onclick="showSection('sec-robotconfig',this)">2.
+                    Robot Config 硬件配置</a>
+                <a class="nav-item" data-section="sec-movement" onclick="showSection('sec-movement',this)">3. 基础运动控制</a>
+                <a class="nav-item" data-section="sec-usercontrol" onclick="showSection('sec-usercontrol',this)">4.
+                    UserControl 手动控制</a>
+                <a class="nav-item" data-section="sec-statemachine" onclick="showSection('sec-statemachine',this)">5.
+                    球路状态机</a>
+                <a class="nav-item" data-section="sec-pid" onclick="showSection('sec-pid',this)">6. PID 控制器</a>
+                <a class="nav-item" data-section="sec-autonomous" onclick="showSection('sec-autonomous',this)">7.
+                    自动路线编写</a>
+                <a class="nav-item" data-section="sec-display" onclick="showSection('sec-display',this)">8. Display
+                    屏幕显示</a>
+            </div>
+        </nav>
+
+        <!-- ── 主内容区 ── -->
+        <main class="doc-main">
+
+            <!-- ============================================================
+     Section 0: 项目架构总览
+     ============================================================ -->
+            <div class="section active" id="sec-overview">
+                <h1>🐢 TURTLE_REBUILD 项目架构总览</h1>
+                <p class="section-meta">校内赛 Turtle 机器人代码重构项目 · 完整培训文档</p>
+
+                <h2>项目文件结构</h2>
+                <div class="file-tree">
+                    <span class="folder">turtle_rebuild/</span>
+                    ├── <span class="folder">include/</span> <span class="comment">── 头文件（接口声明）</span>
+                    │ ├── <span class="file">main.h</span> <span class="comment">── 主入口头文件</span>
+                    │ ├── <span class="file">vex.h</span> <span class="comment">── VEX 官方库 + 全局枚举</span>
+                    │ ├── <span class="file">robot_config.h</span> <span class="comment">── ⭐ 硬件配置声明</span>
+                    │ ├── <span class="file">controller.h</span> <span class="comment">── 手柄按键声明</span>
+                    │ ├── <span class="file">basic_function.h</span> <span class="comment">── ⭐ 核心运动 + PID 接口</span>
+                    │ ├── <span class="file">calculate.h</span> <span class="comment">── 数学工具函数</span>
+                    │ ├── <span class="file">usercontrol.h</span> <span class="comment">── 手动控制入口</span>
+                    │ ├── <span class="file">autonomous.h</span> <span class="comment">── 自动程序入口</span>
+                    │ ├── <span class="file">display.h</span> <span class="comment">── 屏幕显示</span>
+                    │ ├── <span class="file">my-brain.h</span> <span class="comment">── 自定义 Brain UI 类</span>
+                    │ └── <span class="file">my-timer.h</span> <span class="comment">── 自定义计时器</span>
+                    ├── <span class="folder">src/</span> <span class="comment">── 源文件（具体实现）</span>
+                    │ ├── <span class="file">main.cpp</span> <span class="comment">── ⭐ 程序入口 main()</span>
+                    │ ├── <span class="file">vex.cpp</span> <span class="comment">── 全局变量初始化</span>
+                    │ ├── <span class="file">robot_config.cpp</span> <span class="comment">── 电机/传感器实例化</span>
+                    │ ├── <span class="file">controller.cpp</span> <span class="comment">── 手柄输入循环</span>
+                    │ ├── <span class="file">basic_function.cpp</span> <span class="comment">── ⭐ 运动 + PID 实现</span>
+                    │ ├── <span class="file">calculate.cpp</span> <span class="comment">── 数学工具实现</span>
+                    │ ├── <span class="file">usercontrol.cpp</span> <span class="comment">── 手动控制实现</span>
+                    │ ├── <span class="file">autonomous.cpp</span> <span class="comment">── 自动路线实现</span>
+                    │ ├── <span class="file">display.cpp</span> <span class="comment">── 显示实现</span>
+                    │ ├── <span class="file">my-brain.cpp</span> <span class="comment">── Brain UI 实现</span>
+                    │ └── <span class="file">my-timer.cpp</span> <span class="comment">── 计时器实现</span>
+                    └── <span class="folder">vex/</span> <span class="comment">── 构建系统</span>
+                    ├── <span class="file">mkenv.mk</span>
+                    └── <span class="file">mkrules.mk</span>
+                </div>
+
+                <h2>⭐ 核心架构图（数据流）</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ 关键理解：</strong> 整个程序由 <code>main()</code> 启动三条并行线路 —— Controller 线程持续读取手柄 → Competition
+                    对象根据比赛阶段调度 autonomous() 或 userControl() → 各模块通过头文件相互调用。
+                </div>
+                <div class="code-block">
+                    <div class="code-header"><span class="file-tag">架构流程</span></div>
+                    <pre><code class="language-plaintext">main()
+ ├── botInit()                     初始化 IMU + 等待校准
+ ├── thread(defineController)      ⭐ 独立线程：持续轮询手柄按键/摇杆
+ ├── Competition.autonomous()      注册自动阶段回调 → autonomous()
+ │    └── autonomous()
+ │         ├── autonomous_1()      路线 1：moveTo / turnTo / setMotorEvent
+ │         └── autonomous_2()      路线 2
+ └── Competition.drivercontrol()   注册手动阶段回调 → userControl()
+      └── userControl()
+           ├── allDeviceControl()
+           │    ├── debug()            调试用按键触发
+           │    └── ballPathControl()  ⭐ 球路控制（按键组合 → 电机动作）
+           └── autonChooser()          按 UP 切换自动路线</code></pre>
+                </div>
+
+                <h2>模块依赖关系</h2>
+                <p>文件之间通过 <code>#include</code> 头文件串联。依赖层级自底向上：</p>
+                <div class="code-block">
+                    <div class="code-header"><span class="file-tag">include 依赖链</span></div>
+                    <pre><code class="language-plaintext">vex.h（VEX 官方 SDK + 全局枚举）
+ └── my-brain.h（单例 Brain + UI 组件）
+      └── robot_config.h（电机/传感器 extern 声明）
+           ├── controller.h（手柄按键 extern）
+           ├── calculate.h（数学工具）
+           └── basic_function.h ⭐（运动 + PID + 球路接口）
+                ├── usercontrol.h（手动控制入口）
+                ├── autonomous.h（自动路线入口）
+                └── display.h（屏幕显示）
+
+main.h 汇总引入 → main.cpp 使用</code></pre>
+                </div>
+            </div>
+
+            <!-- ============================================================
+     Section 1: 代码结构与文件关系
+     ============================================================ -->
+            <div class="section" id="sec-structure">
+                <h1>1. 代码结构与文件关系</h1>
+                <p class="section-meta">理解 VEX 项目的文件组织，以及程序从 main() 开始的执行流程</p>
+
+                <h2>⭐ 程序入口：main.cpp</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ 核心要点：</strong> <code>main()</code> 是整个程序的唯一入口。它做三件事：① 初始化硬件 ② 启动手柄线程 ③ 注册比赛回调。之后靠
+                    <code>while(true)</code> 保持程序存活。
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/main.cpp</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">#include "main.h"
+
+using namespace vex;
+
+competition Competition;
+
+int main() {
+    // ⭐【关键点】Step 1: 初始化机器人（IMU 校准等）
+    botInit();
+
+    // ⭐【关键点】Step 2: 启动独立线程，持续读取手柄输入
+    thread Tcontroller(defineController);
+
+    // Step 3: 注册比赛阶段的回调函数
+    Competition.autonomous(autonomous);       // 自动阶段
+    Competition.drivercontrol(userControl);   // 手动阶段
+
+    // 保持 main 线程存活，让其他线程继续运行
+    while (true) {
+        this_thread::sleep_for(10);
+    }
+}</code></pre>
+                </div>
+
+                <h2>文件连接机制：头文件 (.h)</h2>
+                <p>在 C++ 中，<strong>.h 头文件</strong>负责<strong>声明接口</strong>（函数签名、类定义、extern 变量），<strong>.cpp
+                        源文件</strong>负责<strong>具体实现</strong>。通过 <code>#include "xxx.h"</code> 将声明引入其他文件。</p>
+
+                <div class="callout callout-info">
+                    <strong>💡 理解 extern：</strong> 在 .h 中用 <code>extern</code> 声明的变量，表示"这个变量存在于其他 .cpp 文件中"。编译器看到 extern
+                    后不会分配内存，只在链接阶段找到它真正的定义。
+                </div>
+
+                <h3>示例：main.h 如何汇总</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">include/main.h</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">#ifndef MAIN_H_
+#define MAIN_H_
+
+#include &lt;iostream&gt;
+#include "vex.h"
+#include "controller.h"
+#include "usercontrol.h"
+#include "autonomous.h"
+
+// ⭐ 通过 include 链，main.cpp 间接获得了所有模块的接口
+// vex.h → my-brain.h → robot_config.h → basic_function.h → ...
+
+#endif</code></pre>
+                </div>
+
+                <h2>⭐ 头文件保护宏</h2>
+                <div class="callout callout-warn">
+                    <strong>⭐ 重要：</strong> 每个 .h 文件都必须用 <code>#ifndef / #define / #endif</code> 包裹，防止被多次 include
+                    时产生重复定义错误。这叫做 <strong>Include Guard</strong>。
+                </div>
+            </div>
+
+            <!-- ============================================================
+     Section 2: Robot Config 硬件配置
+     ============================================================ -->
+            <div class="section" id="sec-robotconfig">
+                <h1>2. Robot Config 硬件配置</h1>
+                <p class="section-meta">如何声明和实例化电机、传感器和控制器</p>
+
+                <h2>⭐ 配置文件的两个部分</h2>
+                <p>硬件配置分为<strong>声明</strong>（.h）和<strong>实例化</strong>（.cpp）两步：</p>
+
+                <h3>Step 1：声明 (robot_config.h)</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">include/robot_config.h</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">#ifndef ROBOT_CONFIG_H_
+#define ROBOT_CONFIG_H_
+
+#include "my-brain.h"
+#include "vex.h"
+
+using namespace vex;
+
+// ⭐ extern = "这些变量在别的 .cpp 里定义，这里只是告知编译器它们存在"
+extern MyBrain* my_brain;
+extern controller Controller;
+
+extern inertial Inertial;         // IMU 惯性传感器
+
+// 底盘四电机
+extern motor Motor_LF;            // 左前
+extern motor Motor_RF;            // 右前
+extern motor Motor_LB;            // 左后
+extern motor Motor_RB;            // 右后
+
+// 动力电机
+extern motor Motor_Intake;        // 吸球电机
+extern motor Motor_Shooter;       // 射球电机
+
+#endif</code></pre>
+                </div>
+
+                <h3>Step 2：实例化 (robot_config.cpp)</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/robot_config.cpp</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">#include "robot_config.h"
+#include "vex.h"
+
+using namespace vex;
+MyBrain* my_brain = MyBrain::getInstance();  // ⭐ 单例模式获取 Brain
+controller Controller = controller(primary);
+
+// 传感器 → 测试出俯仰角等三个维度的角度
+inertial Inertial = inertial(PORT1);
+
+// ⭐【关键点】齿轮比说明：
+// ratio36_1 = 红色：36:1 / 600RPM / 低扭矩
+// ratio18_1 = 绿色：18:1 / 200RPM / 中扭矩
+// ratio6_1  = 蓝色：6:1  / 100RPM / 高扭矩
+
+// 配置底盘电机 → 通过 true/false 控制电机正反转
+motor Motor_LF = motor(PORT2, ratio6_1, false);   // 蓝色电机
+motor Motor_RF = motor(PORT3, ratio6_1, false);
+motor Motor_LB = motor(PORT4, ratio6_1, false);
+motor Motor_RB = motor(PORT5, ratio6_1, false);
+
+// 配置动力电机
+motor Motor_Intake  = motor(PORT7, ratio36_1, false);  // 红色电机
+motor Motor_Shooter = motor(PORT8, ratio36_1, false);</code></pre>
+                </div>
+
+                <div class="callout callout-star">
+                    <strong>⭐ 调试技巧：</strong> 如果电机转向不对，修改构造函数最后一个参数：<code>false</code> → <code>true</code> 即可反转。不需要改代码中的
+                    spin 方向！
+                </div>
+
+                <h2>电机调用方式</h2>
+                <ul>
+                    <li><strong>百分比控制：</strong> <code>motor.spin(fwd, 80, percentUnits::pct)</code> — 80%功率</li>
+                    <li><strong>电压控制：</strong> <code>motor.spin(fwd, 8000, voltageUnits::mV)</code> — 8000mV（更线性）</li>
+                    <li><strong>转速控制：</strong> <code>motor.spin(fwd, 200, velocityUnits::rpm)</code> — 200转/分钟</li>
+                </ul>
+            </div>
+
+            <!-- ============================================================
+     Section 3: 基础运动控制
+     ============================================================ -->
+            <div class="section" id="sec-movement">
+                <h1>3. 基础运动控制</h1>
+                <p class="section-meta">让机器人动起来：直行、旋转、刹车</p>
+
+                <h2>⭐ 底盘运动核心函数</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ 关键理解：</strong> 直轮底盘（四轮）的运动逻辑 —— 四轮同向同速 = 直行；左侧正转 + 右侧反转 = 原地右转。
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/basic_function.cpp — 运动部分</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">// ⭐【关键】直行：四个电机同方向同电压
+void moveForwardVoltage(int voltage) {
+    Motor_LF.spin(fwd, voltage, voltageUnits::mV);
+    Motor_LB.spin(fwd, voltage, voltageUnits::mV);
+    Motor_RF.spin(fwd, voltage, voltageUnits::mV);
+    Motor_RB.spin(fwd, voltage, voltageUnits::mV);
+}
+
+// ⭐【关键】右转：左侧正转，右侧反转
+void turnRightVoltage(int voltage) {
+    Motor_LF.spin(fwd, voltage, voltageUnits::mV);
+    Motor_LB.spin(fwd, voltage, voltageUnits::mV);
+    Motor_RF.spin(reverse, voltage, voltageUnits::mV);  // 反向！
+    Motor_RB.spin(reverse, voltage, voltageUnits::mV);  // 反向！
+}
+
+// ⭐【关键】刹车：必须用 brake 模式，coast 会滑行！
+void brakeChassic() {
+    Motor_LF.stop(brake);
+    Motor_LB.stop(brake);
+    Motor_RF.stop(brake);
+    Motor_RB.stop(brake);
+}
+
+// 重置电机编码器（用于距离计算前）
+void resetMotor() {
+    Motor_LF.resetPosition();
+    Motor_LB.resetPosition();
+    Motor_RF.resetPosition();
+    Motor_RB.resetPosition();
+}</code></pre>
+                </div>
+
+                <h2>距离计算</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/basic_function.cpp — getDis()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">// ⭐ 距离获取 (cm)
+// 计算过程：轮子角度 → 转过圈数 → 轮子周长 → 前进距离
+double getDis() {
+    return (Motor_LF.position(rotationUnits::deg) +
+            Motor_LB.position(rotationUnits::deg) +
+            Motor_RF.position(rotationUnits::deg) +
+            Motor_RB.position(rotationUnits::deg))
+           / 4           // 四轮平均
+           / 360         // 角度 → 圈数
+           * WheelDiameter // 直径(英寸) = 3.25
+           * 2.54        // 英寸 → 厘米
+           * PI;          // 直径 × π = 周长
+}</code></pre>
+                </div>
+
+                <h2>IMU 朝向获取</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/basic_function.cpp — IMU</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">// 原始 IMU 读数（可能超过360度）
+double rawIMUHeading() { return Inertial.heading() * IMU_coefficient; }
+
+// ⭐ 归一化到 [-180, 180) 范围
+double IMUHeading() {
+    double heading = degNormalize(rawIMUHeading());
+    return heading;
+}
+
+void resetIMU() { Inertial.resetRotation(); }</code></pre>
+                </div>
+
+                <h2>数学工具 (calculate.cpp)</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/calculate.cpp</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">const double PI = M_PI;
+const float WheelDiameter = 3.25; // 轮子直径（英寸）
+double IMU_coefficient = 1.0;     // IMU 修正系数（转10圈计算）
+
+// ⭐ 角度归一化到 [-180, 180)
+double degNormalize(double deg) {
+    deg = fmod(deg + 180, 360);
+    if (deg &lt;= 0) deg += 360;
+    return deg - 180;
+}
+
+int sign(double x) { return (x &gt; 0) - (x &lt; 0); }
+double rad2deg(double rad) { return rad / M_PI * 180.0; }
+double deg2rad(double deg) { return deg * M_PI / 180.0; }</code></pre>
+                </div>
+            </div>
+
+            <!-- ============================================================
+     Section 4: UserControl 手动控制
+     ============================================================ -->
+            <div class="section" id="sec-usercontrol">
+                <h1>4. UserControl 手动控制</h1>
+                <p class="section-meta">手柄输入、按键检测、控制优先级与键位冲突避免</p>
+
+                <h2>⭐ 手柄输入系统 (controller.cpp)</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ 核心机制：</strong> <code>defineController()</code> 运行在独立线程中，每 10ms
+                    轮询一次手柄所有按键和摇杆状态，并通过对比上一帧状态来判断 <strong>press</strong>（刚按下）和 <strong>release</strong>（刚松开）边沿。
+                </div>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/controller.cpp — 按键检测核心</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void defineController() {
+    while (true) {
+        // 保存上一帧状态
+        last_L1 = L1; last_L2 = L2; last_R1 = R1; last_R2 = R2;
+        last_X = X; last_Y = Y; last_A = A; last_B = B;
+        // ...
+
+        // 读取当前帧
+        A1 = Controller.Axis1.position(vex::percentUnits::pct); // 右摇杆X
+        A2 = Controller.Axis2.position(vex::percentUnits::pct); // 右摇杆Y
+        A3 = Controller.Axis3.position(vex::percentUnits::pct); // 左摇杆Y
+        A4 = Controller.Axis4.position(vex::percentUnits::pct); // 左摇杆X
+        L1 = Controller.ButtonL1.pressing();
+        // ...
+
+        // ⭐ 边沿检测：当前帧按下 且 上一帧未按下 → "刚按下"
+        if (X && !last_X) press_X = true;
+        if (last_X && !X) release_X = true, press_X = false;
+        // ...
+
+        this_thread::sleep_for(10);
+    }
+}</code></pre>
+                </div>
+
+                <h2>⭐ 两种按键模式</h2>
+                <div class="callout callout-info">
+                    <strong>💡 按键写法规则：</strong>
+                </div>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">按键模式对比</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">// ⭐ 模式1：一次性触发（如 A/B/UP/DOWN）
+// 按下后只触发一次，必须松开再按才会再次触发
+if (press_A) {
+    press_A = false;   // ⭐ 立即消费，防止重复触发！
+    // ... 执行一次性事件
+}
+
+// ⭐ 模式2：持续触发（如 L1/L2/R1/R2）
+// 按住期间每帧都触发
+if (press_L1) {
+    // ... 持续执行（如一直吸球）
+}</code></pre>
+                </div>
+
+                <h2>用户控制主循环</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/usercontrol.cpp — userControl()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void userControl() {
+    cout &lt;&lt; "Entering user control" &lt;&lt; endl;
+    while (true) {
+        if (auto_func_reg == COMPETITION) {
+            robot_operation_mode = RobotOperationMode::USER_CONTROL;
+        }
+        allDeviceControl();   // ⭐ 控制所有设备
+        autonChooser();       // 自动路线切换
+        this_thread::sleep_for(10);
+    }
+}
+
+void allDeviceControl() {
+    debug();              // 调试按键
+    ballPathControl();    // ⭐ 球路控制
+}</code></pre>
+                </div>
+
+                <h2>⭐ IMU 初始化 (botInit)</h2>
+                <div class="callout callout-warn">
+                    <strong>⭐ 重要：</strong> IMU 校准是阻塞操作。校准后需要检测是否有漂移（1秒内角度变化 > 0.1°）。漂移说明 IMU 不稳定，手柄会震动提示！
+                </div>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/usercontrol.cpp — botInit()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void botInit() {
+    std::cout &lt;&lt; "=========Init=========" &lt;&lt; std::endl;
+    Inertial.startCalibration();
+    Controller.Screen.print("IMU Calibrating...");
+
+    while (Inertial.isCalibrating()) {
+        this_thread::sleep_for(10);       // 等待校准完成
+    }
+    this_thread::sleep_for(200);
+
+    // ⭐ 漂移检测：静止 800ms 后角度变化 > 0.1° = 异常
+    double last_rot = Inertial.rotation();
+    this_thread::sleep_for(800);
+    if (abs(Inertial.rotation() - last_rot) &gt; 0.1f) {
+        Controller.rumble("-.-.-");       // 手柄震动警告
+        Controller.Screen.print("IMU Error! Recal Suggested");
+    } else {
+        Controller.rumble(".");           // 短震 = 成功
+        Controller.Screen.print("IMU Ready!");
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- ============================================================
+     Section 5: 球路状态机
+     ============================================================ -->
+            <div class="section" id="sec-statemachine">
+                <h1>5. 球路状态机</h1>
+                <p class="section-meta">使用状态机实现非阻塞的球路与运动分离控制</p>
+
+                <h2>⭐ 为什么需要状态机？</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ 两个核心原因：</strong><br>
+                    a. <strong>非阻塞控制</strong> — 球路电机在独立线程运行，不阻塞底盘运动<br>
+                    b. <strong>运动和球路分离</strong> — 底盘走路线时，球路状态机独立管理吸球/吐球
+                </div>
+
+                <h2>自动模式下的状态机 (autonMotor)</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/basic_function.cpp — 自动球路状态机</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">static int motor_event = 0;  // ⭐ 当前球路状态
+
+void setMotorEvent(int _event) { motor_event = _event; }
+
+// ⭐ 在独立线程中运行，通过 switch-case 响应状态
+void autonMotor() {
+    while (true) {
+        switch (motor_event) {
+            case 0:  // 所有停止
+                moveIntake(0);
+                moveShooter(0);
+                break;
+            case 1:  // ⭐ 吸球存球
+                moveIntake(80);
+                moveShooter(0);
+                break;
+            case 2:  // ⭐ 高桥吐球
+                moveIntake(100);
+                moveShooter(100);
+                break;
+            case 3:  // 中桥吐球
+                moveIntake(80);
+                moveShooter(-80);
+                break;
+            case 4:  // 下桥吐球
+                moveIntake(-50);
+                moveShooter(60);
+                break;
+        }
+        this_thread::sleep_for(10);
+    }
+}
+
+// 电机基础控制
+void moveIntake(float pct) {
+    if (pct) Motor_Intake.spin(fwd, pct, percentUnits::pct);
+    else     Motor_Intake.stop(coast);  // coast = 自然衰减
+}
+
+void moveShooter(float pct) {
+    if (pct) Motor_Shooter.spin(fwd, pct, percentUnits::pct);
+    else     Motor_Shooter.stop(coast);
+}</code></pre>
+                </div>
+
+                <h2>⭐ 手动模式下的球路控制 (ballPathControl)</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ 键位冲突避免原则：</strong> 从<strong>复杂到简单</strong>写条件判断 —— 先判断双键组合，再判断单键。这样双键不会被单键的 else-if 提前拦截！
+                </div>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/usercontrol.cpp — ballPathControl()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void ballPathControl() {
+    // ⭐ Step 1: 所有双键组合（优先级最高）
+    if (press_R1 && press_R2) {
+        moveShooter(30);                    // 慢速射球
+    } else if (press_R1 && press_L1) {
+        moveIntake(80);  moveShooter(100);  // 全速吸+射
+    } else if (press_R1 && press_L2) {
+        moveIntake(80);  moveShooter(60);   // 吸+中速射
+    } else if (press_R2 && press_L1) {
+        moveIntake(80);  moveShooter(-80);  // 吸+反转射(中桥)
+    } else if (press_R2 && press_L2) {
+        moveIntake(-50); moveShooter(-80);  // 全反转
+
+    // ⭐ Step 2: 所有单键
+    } else if (press_R1) {
+        moveIntake(40);                     // 慢速吸
+    } else if (press_R2) {
+        moveIntake(-50); moveShooter(-80);  // 反吐
+    } else if (press_L1) {
+        moveIntake(80);                     // 快速吸
+    } else if (press_L2) {
+        moveIntake(-50);                    // 反吐 intake
+
+    // Step 3: 无键按下 → 全停
+    } else {
+        moveIntake(0);
+        moveShooter(0);
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- ============================================================
+     Section 6: PID 控制器
+     ============================================================ -->
+            <div class="section" id="sec-pid">
+                <h1>6. PID 控制器</h1>
+                <p class="section-meta">比例-积分-微分控制，实现精准的移动与转向</p>
+
+                <h2>⭐ PID 基本原理</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ PID 三要素：</strong><br>
+                    <strong>P (比例)</strong> = 误差越大，输出越大 → 决定响应速度<br>
+                    <strong>I (积分)</strong> = 累积微小误差 → 消除稳态误差<br>
+                    <strong>D (微分)</strong> = 误差变化率 → 抑制震荡
+                </div>
+
+                <h2>⭐ PID 类的完整实现</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/basic_function.cpp — PID 类</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">class PID {
+public:
+    PID();
+    void setCoefficients(double _kp, double _ki, double _kd);
+    void setTarget(double _target);
+    void setILimits(double _i_range, double _i_max);
+    void setOutputLimits(double _maxPercentage);
+    void setSettling(double _errorTol, double _timeout);
+    void reset();
+    double update(double input);
+    bool isSettled();
+
+private:
+    double kp, ki, kd;
+    double target;
+    double I_Range, I_Max, maxPercentage;
+    double errorTol, derivativeTol, timeout;
+    double errorPrev, errorInt;
+    bool firstRun, settled;
+    timer PIDTimer;
+};
+
+// ⭐【关键】PID 核心计算
+double PID::update(double input) {
+    double errorCurt = target - input;     // 当前误差
+
+    // P 项
+    double P = kp * errorCurt;
+
+    // ⭐【关键点】防止积分初始饱和
+    // 第一次运行时，让 errorPrev = errorCurt，避免 D 项初始跳变
+    if (firstRun) {
+        errorPrev = errorCurt;
+        firstRun = false;
+    }
+
+    // D 项
+    double errorDev = errorCurt - errorPrev;
+    double D = kd * errorDev;
+    errorPrev = errorCurt;
+
+    // ⭐【关键点】I 项：只在误差范围内累积，超出范围清零
+    if (fabs(errorCurt) &lt; I_Range && fabs(errorCurt) &gt; errorTol) {
+        errorInt += errorCurt;
+    } else {
+        errorInt = 0;
+    }
+    double I = ki * errorInt;
+    if (fabs(I) &gt; I_Max) I = sign(I) * I_Max;  // ⭐ 积分限幅
+
+    double output = P + I + D;
+
+    // 输出限幅（百分比 → 毫伏）
+    double maxVolt = maxPercentage / 100.0 * 12700;
+    if (fabs(output) &gt; maxVolt) output = sign(output) * maxVolt;
+
+    // ⭐ 判定是否到达目标：误差 &lt; 容差 且 持续超过 timeout
+    if (fabs(errorCurt) &lt;= errorTol) {
+        if (PIDTimer.time(msec) &gt;= timeout) {
+            settled = true;
+        }
+    } else {
+        PIDTimer.reset();
+        settled = false;
+    }
+
+    return output;
+}</code></pre>
+                </div>
+
+                <h2>⭐ moveTo — PID 直线移动</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/basic_function.cpp — moveTo()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">/**
+ * ⭐ 机器人直线移动到指定距离(cm)
+ * @param targetDis    目标距离
+ * @param timeout      超时时间(ms)
+ * @param maxPercentage 最大速度百分比
+ * @param tol_dis      允许距离误差
+ * @param tol_time     允许误差持续时间
+ * @param _kp/_ki/_kd  PID 系数
+ * @param _i_range     积分生效范围
+ * @param _i_max       积分上限
+ */
+void moveTo(double targetDis, int timeout, double maxPercentage,
+            int tol_dis, int tol_time,
+            double _kp, double _ki, double _kd,
+            double _i_range, double _i_max) {
+
+    PID movePID;
+    movePID.setCoefficients(_kp, _ki, _kd);
+    movePID.setTarget(targetDis);
+    movePID.setOutputLimits(maxPercentage);
+    movePID.setSettling(tol_dis, tol_time);
+    movePID.setILimits(_i_range, _i_max);
+    movePID.reset();
+
+    resetMotor();  // ⭐ 重置编码器
+
+    timer moveTimer;
+    moveTimer.reset();
+
+    // ⭐ 主循环：每50ms更新一次PID
+    while (!movePID.isSettled() && moveTimer.time(msec) &lt; timeout) {
+        double currentPos = getDis();
+        double outputVolt = movePID.update(currentPos);
+        moveForwardVoltage(outputVolt);
+        this_thread::sleep_for(50);
+    }
+
+    brakeChassic();  // ⭐ 到达后 brake，不要用 coast！
+}</code></pre>
+                </div>
+
+                <h2>turnTo — PID 原地转向</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/basic_function.cpp — turnTo()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">/**
+ * 机器人原地转向到指定角度 (deg, -180~180)
+ */
+void turnTo(double targetAngle, int timeout, double maxPercentage,
+            int tol_angle, int tol_time,
+            double _kp, double _ki, double _kd,
+            double _i_range, double _i_max) {
+
+    PID turnPID;
+    turnPID.setCoefficients(_kp, _ki, _kd);
+    turnPID.setTarget(degNormalize(targetAngle));  // ⭐ 归一化目标角度
+    turnPID.setOutputLimits(maxPercentage);
+    turnPID.setILimits(_i_range, _i_max);
+    turnPID.setSettling(tol_angle, tol_time);
+    turnPID.reset();
+
+    timer turnTimer;
+    turnTimer.reset();
+
+    while (!turnPID.isSettled() && turnTimer.time(msec) &lt; timeout) {
+        double currentHeading = IMUHeading();
+        double outputVolt = turnPID.update(currentHeading);
+        turnRightVoltage(outputVolt);             // ⭐ 差速转向
+        this_thread::sleep_for(50);
+    }
+
+    brakeChassic();
+}</code></pre>
+                </div>
+
+                <h2>⭐ PID 调参要点</h2>
+                <div class="callout callout-warn">
+                    <strong>⭐ 调参建议：</strong><br>
+                    ① 先调 P：逐渐增大直到出现震荡，然后回退 20%<br>
+                    ② 再调 D：增大 D 值抑制震荡<br>
+                    ③ 最后调 I：小值即可，主要消除稳态误差<br>
+                    ④ <strong>I_Range</strong> 设为目标值的 30-50%，<strong>I_Max</strong> 防止积分发散<br>
+                    ⑤ 电机最终要设成 <strong>brake</strong>，防止 coast 滑行导致位置偏差
+                </div>
+            </div>
+
+            <!-- ============================================================
+     Section 7: 自动路线编写
+     ============================================================ -->
+            <div class="section" id="sec-autonomous">
+                <h1>7. 自动路线编写</h1>
+                <p class="section-meta">编写和切换比赛自动阶段的路线程序</p>
+
+                <h2>自动路线示例</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/autonomous.cpp</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">// ⭐ 路线 1：前进-后退
+void autonomous_1() {
+    moveTo(100, 5000, 80, 5, 200, 0.5, 0.0, 0.1, 50, 20);   // 前进 100cm
+    moveTo(-100, 5000, 80, 5, 200, 0.5, 0.0, 0.1, 50, 20);  // 后退 100cm
+    brakeChassic();
+}
+
+// ⭐ 路线 2：前进-转弯
+void autonomous_2() {
+    moveTo(150, 5000, 80, 5, 200, 0.6, 0.0, 0.1, 50, 20);     // 前进 150cm
+    turnTo(90, 3000, 60, 3, 100, 0.7, 0.0, 0.1, 30, 15);      // 右转 90°
+    brakeChassic();
+}</code></pre>
+                </div>
+
+                <h2>⭐ 总控函数 & 路线选择</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/autonomous.cpp — autonomous()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">// ⭐ 自动阶段总入口
+void autonomous() {
+    cout &lt;&lt; "Entering autonomous" &lt;&lt; endl;
+    robot_operation_mode = RobotOperationMode::AUTO;
+    MyTimer auton_timer;
+
+    // ⭐ 根据 auton_type 选择路线（比赛前通过 UP 键切换）
+    switch (auton_type) {
+        case Autotype::AUTONOMOUS_1:
+            autonomous_1();
+            break;
+        case Autotype::AUTONOMOUS_2:
+            autonomous_2();
+            break;
+    }
+
+    Controller.Screen.print("Auton done time: %.2f s",
+                            auton_timer.getTimeDouble());
+
+    // ⭐ 路线结束后不要退出！保持存活等待切换到手动阶段
+    while (true) {
+        this_thread::sleep_for(10);
+    }
+}</code></pre>
+                </div>
+
+                <h2>路线切换器</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/usercontrol.cpp — autonChooser()</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">// 比赛前在手动阶段按 UP 键切换自动路线
+void autonChooser() {
+    if (press_UP) {
+        press_UP = false;
+        int nextVal = (static_cast&lt;int&gt;(auton_type) + 1) % 2; // ⭐ 循环切换
+        auton_type = static_cast&lt;Autotype&gt;(nextVal);
+        Controller.Screen.print("Auton %s",
+                                auton_type_name[nextVal].c_str());
+    }
+}</code></pre>
+                </div>
+
+                <h2>全局模式变量</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/vex.cpp — 全局状态</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">RobotOperationMode robot_operation_mode = RobotOperationMode::USER_CONTROL;
+AutoFuncMode auto_func_reg = AutoFuncMode::COMPETITION;
+Autotype auton_type = Autotype::AUTONOMOUS_1;                 // 默认路线
+std::string auton_type_name[2] = {"AUTONOMOUS_1", "AUTONOMOUS_2"};</code></pre>
+                </div>
+            </div>
+
+            <!-- ============================================================
+     Section 8: Display 屏幕显示
+     ============================================================ -->
+            <div class="section" id="sec-display">
+                <h1>8. Display 屏幕显示</h1>
+                <p class="section-meta">Brain 屏幕 UI 系统与 Controller 显示</p>
+
+                <h2>Brain 显示</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">src/display.cpp</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">void usrctrlDisplay() {
+    bool first_time = true;
+    while (true) {
+        if (first_time) {
+            Controller.Screen.clearScreen();
+            Controller.Screen.setCursor(5, 1);
+            Controller.Screen.print("Auton %s",
+                auton_type_name[static_cast&lt;int&gt;(auton_type)].c_str());
+            first_time = false;
+        }
+
+        // ⭐ Brain 大屏显示实时数据
+        my_brain-&gt;Screen.setCursor(3, 1);
+        my_brain-&gt;Screen.print("dis: %.2f  IMU: %.2f", getDis(), IMUHeading());
+        my_brain-&gt;Screen.setCursor(4, 1);
+        my_brain-&gt;Screen.print("raw IMU: %.2f", rawIMUHeading());
+
+        // Controller 小屏
+        Controller.Screen.setCursor(2, 1);
+        Controller.Screen.print("dis: %.2f  IMU: %.2f", getDis(), IMUHeading());
+
+        this_thread::sleep_for(200);  // 200ms 刷新率
+    }
+}</code></pre>
+                </div>
+
+                <h2>⭐ 自定义 Brain UI 系统 (MyBrain)</h2>
+                <div class="callout callout-star">
+                    <strong>⭐ 设计亮点：</strong> <code>MyBrain</code> 使用<strong>单例模式</strong>，封装了 Label（文字标签）和
+                    Button（可点击按钮）两种 UI 组件，支持触摸回调。
+                </div>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">include/my-brain.h — 核心类结构</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">class MyBrain : public vex::brain {
+private:
+    std::vector&lt;Label*&gt; labels;
+    std::vector&lt;Button*&gt; buttons;
+
+public:
+    // ⭐ 单例模式：全局只有一个 Brain 实例
+    static MyBrain* getInstance() {
+        static MyBrain* p = nullptr;
+        if (p == nullptr) p = new MyBrain();
+        return p;
+    }
+
+    // 添加 UI 组件
+    Label*  addLabel(int x, int y, int w, int h, std::string text, ...);
+    Button* addButton(int x, int y, int w, int h, std::string text, ...);
+    void clearBrainScreen();
+};
+
+class Button : public Label {
+    std::function&lt;void()&gt; callback;
+    bool isCoordInside(int _x, int _y);   // 点击检测
+    void press();                          // 触发回调
+public:
+    void setCallback(std::function&lt;void()&gt; _callback);
+    void setFillColor(vex::color _color);
+};</code></pre>
+                </div>
+
+                <h2>自定义计时器 (MyTimer)</h2>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span class="file-tag">include/my-timer.h + src/my-timer.cpp</span>
+                        <button class="copy-btn" onclick="copyCode(this)">复制</button>
+                    </div>
+                    <pre><code class="language-cpp">class MyTimer {
+private:
+    double start_time;
+public:
+    MyTimer();
+    void reset();
+    int getTime() const;          // 毫秒 (int)
+    double getTimeDouble() const; // 秒 (double)
+    double getTimeMs() const;     // 毫秒 (double)
+};
+
+// 实现
+MyTimer::MyTimer() { start_time = my_brain-&gt;Timer.value(); }
+void MyTimer::reset() { start_time = my_brain-&gt;Timer.value(); }
+double MyTimer::getTimeDouble() const {
+    return my_brain-&gt;Timer.value() - start_time;  // 秒
+}</code></pre>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ══════════════════════════════════════
+     JavaScript
+     ══════════════════════════════════════ -->
     <script>
-        /* ── Data ── */
+        /* ── Auth Data ── */
         const VALID_ID = 'SJTUVEX';
         const VALID_PWD = 'VEXSJTU';
 
         const guides = {
-            basic: {
-                icon: '📘', cls: 'icon-basic',
-                title: 'BASIC_GUIDE',
-                desc: '面向新成员的入门文档，涵盖赛事规则与基础操作',
-                href: '#'
+            turtle: {
+                icon: '🐢', cls: 'icon-turtle',
+                title: 'TURTLE_REBUILD',
+                desc: '校内赛 Turtle 机器人重构项目 · 完整代码解析与培训文档',
+                href: '#turtle'
             },
             pro: {
                 icon: '⚙️', cls: 'icon-pro',
@@ -395,31 +1794,80 @@
         /* ── State ── */
         let loggedIn = sessionStorage.getItem('vex_auth') === '1';
 
-        /* ── Render ── */
+        /* ══════════════════════════════════════
+           Render (首页卡片)
+           ══════════════════════════════════════ */
         function render() {
             const list = document.getElementById('guideList');
             const btn = document.getElementById('authBtn');
-
             btn.textContent = loggedIn ? 'Logout' : 'Login';
 
-            let html = cardHTML(guides.basic);
+            let html = cardHTML(guides.turtle);
             if (loggedIn) html += cardHTML(guides.pro);
             list.innerHTML = html;
         }
 
         function cardHTML(g) {
+            const onclick = g.href === '#turtle'
+                ? `onclick="showDoc(); return false;"`
+                : '';
+            const href = g.href === '#turtle' ? 'javascript:void(0)' : g.href;
             return `
-        <a class="guide-card" href="${g.href}" style="text-decoration:none;color:inherit">
-          <div class="guide-icon ${g.cls}">${g.icon}</div>
-          <div class="guide-info">
-            <h3>${g.title}</h3>
-            <p>${g.desc}</p>
-          </div>
-          <span class="guide-arrow">→</span>
-        </a>`;
+    <a class="guide-card" href="${href}" ${onclick} style="text-decoration:none;color:inherit">
+      <div class="guide-icon ${g.cls}">${g.icon}</div>
+      <div class="guide-info">
+        <h3>${g.title}</h3>
+        <p>${g.desc}</p>
+      </div>
+      <span class="guide-arrow">→</span>
+    </a>`;
         }
 
-        /* ── Auth ── */
+        /* ══════════════════════════════════════
+           ⭐ 视图切换（首页 ↔ 文档）
+           ══════════════════════════════════════ */
+        function showDoc() {
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('docView').classList.add('active');
+            document.getElementById('backBtn').style.display = 'inline-block';
+            document.getElementById('sidebarToggle').style.display = '';
+            window.scrollTo(0, 0);
+            // ⭐ 初始化代码高亮
+            document.querySelectorAll('#docView pre code').forEach(el => {
+                if (!el.dataset.highlighted) {
+                    hljs.highlightElement(el);
+                    el.dataset.highlighted = 'true';
+                }
+            });
+        }
+
+        function showHome() {
+            document.getElementById('homeView').style.display = '';
+            document.getElementById('docView').classList.remove('active');
+            document.getElementById('backBtn').style.display = 'none';
+            document.getElementById('sidebarToggle').style.display = 'none';
+            document.getElementById('docSidebar').classList.remove('open');
+            window.scrollTo(0, 0);
+        }
+
+        /* ── 侧边栏区块切换 ── */
+        function showSection(id, navEl) {
+            document.querySelectorAll('.doc-main .section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.doc-sidebar .nav-item').forEach(a => a.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if (navEl) navEl.classList.add('active');
+            document.getElementById('docSidebar').classList.remove('open');
+            window.scrollTo(0, 0);
+        }
+
+        /* ── 移动端侧边栏 ── */
+        function toggleSidebar() {
+            document.getElementById('docSidebar').classList.toggle('open');
+        }
+
+        /* ══════════════════════════════════════
+           Auth (保留原有逻辑)
+           ══════════════════════════════════════ */
         function handleAuth() {
             if (loggedIn) {
                 loggedIn = false;
@@ -433,7 +1881,6 @@
         function doLogin() {
             const id = document.getElementById('uid').value.trim();
             const pwd = document.getElementById('pwd').value;
-
             if (id === VALID_ID && pwd === VALID_PWD) {
                 loggedIn = true;
                 sessionStorage.setItem('vex_auth', '1');
@@ -445,7 +1892,6 @@
             }
         }
 
-        /* ── Modal ── */
         function openModal() {
             document.getElementById('uid').value = '';
             document.getElementById('pwd').value = '';
@@ -454,26 +1900,37 @@
         function closeModal() {
             document.getElementById('modalOverlay').classList.remove('show');
         }
-        // Close on overlay click
         document.getElementById('modalOverlay').addEventListener('click', function (e) {
             if (e.target === this) closeModal();
         });
-        // Submit on Enter
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && document.getElementById('modalOverlay').classList.contains('show')) {
                 doLogin();
             }
         });
 
-        /* ── Toast ── */
         function showToast() {
             const t = document.getElementById('toast');
             t.classList.add('show');
             setTimeout(() => t.classList.remove('show'), 2000);
         }
 
-        /* ── Init ── */
+        /* ── 代码复制按钮 ── */
+        function copyCode(btn) {
+            const code = btn.closest('.code-block').querySelector('code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = '已复制 ✓';
+                setTimeout(() => btn.textContent = '复制', 1500);
+            });
+        }
+
+        /* ══════════════════════════════════════
+           Init
+           ══════════════════════════════════════ */
         render();
+
+        // 如果 URL hash 是 #turtle，直接打开文档
+        if (location.hash === '#turtle') showDoc();
     </script>
 
 </body>
