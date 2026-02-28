@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>私密文档 · SJTU VEX Guides</title>
+    <style>
+        :root {
+            --sidebar-w: 240px;
+            --bg: #fafafa;
+            --sidebar-bg: #fff;
+            --border: #e5e5e5;
+            --accent: #1a73e8;
+            --text: #222;
+            --text-secondary: #666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.75;
+        }
+
+        /* ── Layout ── */
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            padding: 28px 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .sidebar a.back {
+            display: inline-block;
+            font-size: .8rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            margin-bottom: 18px;
+        }
+
+        .sidebar a.back:hover {
+            color: var(--accent);
+        }
+
+        .nav-section {
+            margin-bottom: 18px;
+        }
+
+        .nav-section h3 {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #999;
+            margin-bottom: 6px;
+        }
+
+        .nav-section ul {
+            list-style: none;
+        }
+
+        .nav-section li a {
+            display: block;
+            padding: 5px 10px;
+            font-size: .88rem;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background .15s;
+        }
+
+        .nav-section li a:hover,
+        .nav-section li a.active {
+            background: #f0f4ff;
+            color: var(--accent);
+        }
+
+        /* ── Main content ── */
+        .content {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            padding: 48px 56px 80px;
+            max-width: 780px;
+        }
+
+        .content h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .content .meta {
+            font-size: .82rem;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+        }
+
+        .content h2 {
+            font-size: 1.2rem;
+            margin-top: 36px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .content p {
+            margin-bottom: 16px;
+            font-size: .95rem;
+            color: #333;
+        }
+
+        .content code {
+            background: #f3f3f3;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: .88rem;
+        }
+
+        .content pre {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 16px 20px;
+            overflow-x: auto;
+            font-size: .85rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .content ul,
+        .content ol {
+            margin-bottom: 16px;
+            padding-left: 24px;
+        }
+
+        .content li {
+            margin-bottom: 6px;
+            font-size: .93rem;
+        }
+
+        /* ── Mobile hamburger ── */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            z-index: 100;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform .25s ease;
+                z-index: 90;
+                width: 260px;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, .3);
+                z-index: 80;
+            }
+
+            .overlay.show {
+                display: block;
+            }
+
+            .content {
+                margin-left: 0;
+                padding: 60px 20px 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Mobile menu button -->
+    <button class="menu-toggle" onclick="toggleSidebar()" aria-label="菜单">☰</button>
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div class="layout">
+
+        <!-- ── Sidebar ── -->
+        <nav class="sidebar" id="sidebar">
+            <a href="../index.html" class="back">← 返回主页</a>
+            <h2>📖 私密文档</h2>
+
+            <div class="nav-section">
+                <h3>基础</h3>
+                <ul>
+                    <li><a href="#" class="active">项目概览</a></li>
+                    <li><a href="#">开发环境搭建</a></li>
+                    <li><a href="#">代码规范</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>机械</h3>
+                <ul>
+                    <li><a href="#">底盘设计方案</a></li>
+                    <li><a href="#">抓取机构迭代记录</a></li>
+                    <li><a href="#">3D 打印件清单</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>程序</h3>
+                <ul>
+                    <li><a href="#">PID 调参指南</a></li>
+                    <li><a href="#">自动阶段路线设计</a></li>
+                    <li><a href="#">传感器标定流程</a></li>
+                </ul>
+            </div>
+
+            <div class="nav-section">
+                <h3>策略</h3>
+                <ul>
+                    <li><a href="#">赛季复盘总结</a></li>
+                    <li><a href="#">对手分析模板</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- ── Main content ── -->
+        <main class="content">
+            <h1>项目概览</h1>
+            <p class="meta">最后更新：2026-02-28 · 作者：VEX 技术组</p>
+
+            <h2>简介</h2>
+            <p>
+                本文档汇总了 SJTU VEX 战队本赛季的核心技术资料。所有内容仅限已获授权的团队成员阅读，请勿外传。
+            </p>
+
+            <h2>技术栈</h2>
+            <ul>
+                <li>主控：VEX V5 Brain</li>
+                <li>编程语言：C++ (PROS / VEXcode)</li>
+                <li>版本管理：Git + GitHub</li>
+                <li>CAD：Fusion 360 / SolidWorks</li>
+            </ul>
+
+            <h2>项目结构</h2>
+            <pre><code>vex-project/
+├── src/
+│   ├── main.cpp
+│   ├── chassis.cpp
+│   └── auton_routes.cpp
+├── include/
+│   └── robot_config.h
+└── README.md</code></pre>
+
+            <h2>工作流程</h2>
+            <p>
+                每次训练结束后，负责同学需在 GitHub 仓库中提交当日的调参记录和测试视频链接。重大设计变更需通过 Pull Request 进行代码评审。
+            </p>
+            <ol>
+                <li>本地开发 & 调试</li>
+                <li>推送到功能分支</li>
+                <li>发起 PR，指定 Reviewer</li>
+                <li>合并后部署到机器人</li>
+            </ol>
+
+            <h2>下一步</h2>
+            <p>
+                请在左侧导航中选择你需要阅读的章节。如有疑问，请联系技术组负责人。
+            </p>
+        </main>
+
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.getElementById('overlay').classList.toggle('show');
+        }
+    </script>
+
+</body>
+
+</html>
